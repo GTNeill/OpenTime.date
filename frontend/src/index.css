@@ -18,6 +18,9 @@
   --opentime-border: #3b4a43;
   --opentime-accent: #79dca2;
   --opentime-wash: #121b17;
+  --poll-edit-available: #32604d;
+  --poll-edit-if-needed: #85612e;
+  --poll-edit-unavailable: #42292e;
 }
 
 .opentime-dark .v-application {

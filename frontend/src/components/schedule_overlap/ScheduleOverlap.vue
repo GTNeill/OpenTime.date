@@ -1,7 +1,41 @@
 <template>
   <span>
-    <Tooltip :content="tooltipContent">
+    <Tooltip
+      :content="tooltipContent"
+      :private-content="
+        canHoverCalendarEventTitle ? hoveredCalendarEventTitle : ''
+      "
+    >
       <div class="tw-select-none tw-py-4" style="-webkit-touch-callout: none">
+        <div
+          v-if="canUseSundayWeek || canToggleCalendarEventTitles"
+          class="tw-mb-2 tw-flex tw-flex-wrap tw-justify-end tw-gap-2 tw-px-4"
+        >
+          <v-btn
+            v-if="canUseSundayWeek"
+            outlined
+            small
+            class="sunday-week-toggle"
+            :aria-pressed="showSundayWeek ? 'true' : 'false'"
+            title="Switch between poll dates and a calendar week starting on Sunday"
+            :disabled="dragging || scheduling"
+            @click="toggleSundayWeek"
+          >
+            <v-icon left small aria-hidden="true">mdi-calendar-week</v-icon>
+            Sunday week
+          </v-btn>
+          <v-btn
+            v-if="canToggleCalendarEventTitles"
+            outlined
+            small
+            @click="showCalendarEventTitles = !showCalendarEventTitles"
+          >
+            <v-icon left small aria-hidden="true">
+              {{ showCalendarEventTitles ? "mdi-eye-off-outline" : "mdi-eye-outline" }}
+            </v-icon>
+            {{ showCalendarEventTitles ? "Hide event titles" : "Show event titles" }}
+          </v-btn>
+        </div>
         <div class="tw-flex tw-flex-col sm:tw-flex-row">
           <div
             class="tw-flex tw-grow tw-pl-4"
@@ -205,7 +239,14 @@
                         :style="{ width: `${SPLIT_GAP_WIDTH}px` }"
                         :key="`${i}-gap`"
                       ></div>
-                      <div :key="i" class="tw-flex-1 tw-bg-white">
+                      <div
+                        :key="i"
+                        class="tw-min-w-0 tw-flex-1 tw-bg-white"
+                        :class="
+                          usingSundayWeek && day.pollDayIndex == null &&
+                          'tw-opacity-60'
+                        "
+                      >
                         <div class="tw-text-center">
                           <div
                             v-if="isSpecificDates || isGroup"
@@ -215,6 +256,12 @@
                           </div>
                           <div class="tw-text-base tw-capitalize sm:tw-text-lg">
                             {{ day.dayText }}
+                          </div>
+                          <div
+                            v-if="usingSundayWeek && day.pollDayIndex == null"
+                            class="tw-text-[10px] tw-text-dark-gray"
+                          >
+                            Not in poll
                           </div>
                         </div>
                       </div>
@@ -228,6 +275,8 @@
                         id="drag-section"
                         data-long-press-delay="500"
                         class="tw-relative tw-flex"
+                        @pointermove="hoverCalendarEventTitle"
+                        @pointerdown="hoveredCalendarEventTitle = ''"
                         @mouseleave="resetCurTimeslot"
                       >
                         <!-- Loader -->
@@ -249,7 +298,7 @@
                           ></div>
                           <div
                             :key="d"
-                            class="tw-relative tw-flex-1"
+                            class="calendar-day-column tw-relative tw-min-w-0 tw-flex-1"
                             :class="
                               ((isGroup && loadingCalendarEvents) ||
                                 loadingResponses.loading) &&
@@ -315,26 +364,21 @@
                             </template>
 
                             <!-- Calendar events -->
-                            <template
-                              v-if="
-                                !loadingCalendarEvents &&
-                                (editing ||
-                                  alwaysShowCalendarEvents ||
-                                  showCalendarEvents)
-                              "
-                              v-for="calendarEvent in calendarEventsByDay[
-                                d + page * maxDaysPerPage
-                              ]"
-                            >
+                            <template v-if="calendarOverlayVisible">
                               <CalendarEventBlock
-                                :blockStyle="getTimeBlockStyle(calendarEvent)"
-                                :key="calendarEvent.id"
-                                :calendarEvent="calendarEvent"
+                                v-for="(block, index) in calendarEventLayoutByDay[
+                                  day.pollDayIndex
+                                ]"
+                                :key="`${block.event.calendarId}:${block.event.id}:${index}`"
+                                :blockStyle="getCalendarEventBlockStyle(block)"
+                                :calendarEvent="block.event"
                                 :isGroup="isGroup"
                                 :isEditingAvailability="
                                   state === states.EDIT_AVAILABILITY
                                 "
                                 :noEventNames="noEventNames"
+                                :compact="hasPersonalEventTitles"
+                                :hideTitle="hasPersonalEventTitles && !showCalendarEventTitles"
                                 :transitionName="
                                   isGroup ? '' : 'fade-transition'
                                 "
@@ -659,7 +703,7 @@
                     class="tw-w-full"
                     v-model="availabilityType"
                   />
-                  <ColorLegend />
+                  <ColorLegend :timed-edit-colors="useTimedEditColors" />
                 </div>
                 <!-- User's calendar accounts -->
                 <CalendarAccounts
@@ -991,6 +1035,11 @@
 </template>
 
 <style scoped>
+.sunday-week-toggle[aria-pressed="true"] {
+  color: var(--opentime-accent);
+  background-color: color-mix(in srgb, var(--opentime-accent) 12%, transparent);
+}
+
 .animate-bg-color {
   transition: background-color 0.25s ease-in-out;
 }
@@ -1074,7 +1123,9 @@ import utcPlugin from "dayjs/plugin/utc"
 import timezonePlugin from "dayjs/plugin/timezone"
 import AvailabilityTypeToggle from "./AvailabilityTypeToggle.vue"
 import BufferTimeSwitch from "./BufferTimeSwitch.vue"
-import CalendarEventBlock from "./CalendarEventBlock.vue" // Added import
+import CalendarEventBlock from "./CalendarEventBlock.vue"
+import { layoutCalendarEvents } from "./calendarEventLayout"
+import { sundayWeekPages } from "./sundayWeekPages"
 import SpecificTimesInstructions from "./SpecificTimesInstructions.vue"
 dayjs.extend(utcPlugin)
 dayjs.extend(timezonePlugin)
@@ -1084,6 +1135,7 @@ export default {
   props: {
     event: { type: Object, required: true },
     fromEditEvent: { type: Boolean, default: false },
+    hourHeight: { type: Number, default: 60 },
 
     loadingCalendarEvents: { type: Boolean, default: false }, // Whether we are currently loading the calendar events
     calendarEventsMap: { type: Object, default: () => {} }, // Object of different users' calendar events
@@ -1139,6 +1191,7 @@ export default {
       loadingResponses: { loading: false, lastFetched: new Date().getTime() }, // Whether we're currently fetching the responses
       responsesFormatted: new Map(), // Map where date/time is mapped to the people that are available then
       tooltipContent: "", // The content of the tooltip
+      hoveredCalendarEventTitle: "",
 
       /* Sign up form */
       signUpBlocksByDay: [], // The current event's sign up blocks by day
@@ -1172,7 +1225,6 @@ export default {
       },
       SPLIT_GAP_HEIGHT: 40,
       SPLIT_GAP_WIDTH: 20,
-      HOUR_HEIGHT: 60,
       timeslot: {
         width: 0,
         height: 0,
@@ -1189,6 +1241,8 @@ export default {
         localStorage["timeType"] ??
         (userPrefers12h() ? timeTypes.HOUR12 : timeTypes.HOUR24), // Whether 12-hour or 24-hour
       showCalendarEvents: false,
+      showCalendarEventTitles: true,
+      showSundayWeek: false,
       startCalendarOnMonday: prefersStartOnMonday(),
 
       /* Dialogs */
@@ -1326,6 +1380,59 @@ export default {
       )
 
       return calendarEventsByDay
+    },
+    calendarOverlayVisible() {
+      return (
+        !this.loadingCalendarEvents &&
+        (this.editing || this.alwaysShowCalendarEvents || this.showCalendarEvents)
+      )
+    },
+    hasPersonalEventTitles() {
+      return (
+        !this.isGroup &&
+        !this.sampleCalendarEventsByDay &&
+        !this.noEventNames &&
+        !this.addingAvailabilityAsGuest &&
+        Boolean(this.authUser)
+      )
+    },
+    canToggleCalendarEventTitles() {
+      return (
+        this.hasPersonalEventTitles &&
+        !this.calendarOnly &&
+        !this.event.daysOnly &&
+        this.calendarPermissionGranted &&
+        this.calendarOverlayVisible &&
+        this.calendarEventsByDay.some((events) =>
+          events.some((event) => Boolean(event.summary))
+        )
+      )
+    },
+    canHoverCalendarEventTitle() {
+      return (
+        this.hasPersonalEventTitles &&
+        this.showCalendarEventTitles &&
+        this.calendarOverlayVisible &&
+        !this.event.daysOnly &&
+        !this.showLoader &&
+        !this.dragging
+      )
+    },
+    calendarEventLayoutByDay() {
+      return this.calendarEventsByDay.map((events) =>
+        this.hasPersonalEventTitles
+          ? layoutCalendarEvents(events)
+          : events.map((event) => ({ event, lane: 0, laneCount: 1 }))
+      )
+    },
+    useTimedEditColors() {
+      return (
+        this.state === this.states.EDIT_AVAILABILITY &&
+        !this.event.daysOnly &&
+        !this.isGroup &&
+        !this.sampleCalendarEventsByDay &&
+        !this.overlayAvailability
+      )
     },
     /** [SPECIFIC TO GROUPS] Returns an object mapping user ids to their calendar events separated by the day they occur on */
     groupCalendarEventsByDay() {
@@ -1553,14 +1660,44 @@ export default {
 
       return days
     },
-    /** Returns a subset of all days based on the page number */
-    days() {
-      const slice = this.allDays.slice(
-        this.page * this.maxDaysPerPage,
-        (this.page + 1) * this.maxDaysPerPage
+    canUseSundayWeek() {
+      return (
+        this.isSpecificDates &&
+        !this.event.daysOnly &&
+        !this.isSignUp &&
+        !this.calendarOnly &&
+        !this.sampleCalendarEventsByDay &&
+        this.state !== this.states.SET_SPECIFIC_TIMES &&
+        this.allDays.length > 0
       )
-      slice[0] = { ...slice[0], isConsecutive: true }
-      return slice
+    },
+    usingSundayWeek() {
+      return this.canUseSundayWeek && this.showSundayWeek
+    },
+    sundayPages() {
+      return sundayWeekPages(this.allDays, this.maxDaysPerPage, (date) =>
+        this.isSpecificTimes
+          ? new Date(date.getTime() - this.timezoneOffset * 60000)
+          : getDateDayOffset(date, this.dayOffset)
+      )
+    },
+    /** Returns the rendered days, each pointing back to its original poll day. */
+    days() {
+      if (this.usingSundayWeek) {
+        return (this.sundayPages[this.page] ?? []).map((day) => ({
+          ...day,
+          dayText: this.daysOfWeek[day.localDate.getUTCDay()],
+          dateString: `${this.months[day.localDate.getUTCMonth()]} ${day.localDate.getUTCDate()}`,
+        }))
+      }
+      const start = this.page * this.maxDaysPerPage
+      return this.allDays.slice(start, start + this.maxDaysPerPage).map(
+        (day, i) => ({
+          ...day,
+          pollDayIndex: start + i,
+          isConsecutive: i === 0 || day.isConsecutive,
+        })
+      )
     },
     /** Returns all the days of the month */
     monthDays() {
@@ -1981,13 +2118,13 @@ export default {
     },
     timeslotHeight() {
       if (this.timeslotDuration === timeslotDurations.FIFTEEN_MINUTES) {
-        return Math.floor(this.HOUR_HEIGHT / 4)
+        return Math.floor(this.hourHeight / 4)
       } else if (this.timeslotDuration === timeslotDurations.THIRTY_MINUTES) {
-        return Math.floor(this.HOUR_HEIGHT / 2)
+        return Math.floor(this.hourHeight / 2)
       } else if (this.timeslotDuration === timeslotDurations.ONE_HOUR) {
-        return this.HOUR_HEIGHT
+        return this.hourHeight
       }
-      return Math.floor(this.HOUR_HEIGHT / 4)
+      return Math.floor(this.hourHeight / 4)
     },
     timezoneOffset() {
       return getScheduleTimezoneOffset(
@@ -2012,6 +2149,7 @@ export default {
       return this.isPhone ? this.mobileNumDays : 7
     },
     hasNextPage() {
+      if (this.usingSundayWeek) return this.page + 1 < this.sundayPages.length
       if (this.event.daysOnly) {
         const lastDay = new Date(this.event.dates[this.event.dates.length - 1])
         const curDate = new Date(this.event.dates[0])
@@ -2297,10 +2435,18 @@ export default {
         if (!dateObject) return null
         return new Date(dateObject)
       } else {
-        return this.getDateFromDayTimeIndex(
-          this.maxDaysPerPage * this.page + col,
-          row
-        )
+        const dayIndex = this.days[col]?.pollDayIndex
+        if (dayIndex == null) return null
+        // A split morning belongs only to the previous *calendar* day.
+        if (
+          this.usingSundayWeek &&
+          this.splitTimes[1].length &&
+          row < this.splitTimes[0].length &&
+          !this.allDays[dayIndex].isConsecutive
+        ) {
+          return null
+        }
+        return this.getDateFromDayTimeIndex(dayIndex, row)
       }
     },
     isColConsecutive(col) {
@@ -2631,22 +2777,30 @@ export default {
           this.splitTimes[0][this.splitTimes[0].length - 1].hoursOffset
       )
     },
-    /** Returns the style for the calendar event block */
+    getCalendarEventBlockStyle({ event, lane, laneCount }) {
+      const style = this.getTimeBlockStyle(event)
+      if (laneCount > 1) {
+        style.left = `${(lane / laneCount) * 100}%`
+        style.width = `${100 / laneCount}%`
+      }
+      return style
+    },
+    /** Returns the vertical position and height of a time block */
     getTimeBlockStyle(timeBlock) {
       const style = {}
       const hasSecondSplit = this.splitTimes[1].length > 0
       if (!hasSecondSplit || this.getIsTimeBlockInFirstSplit(timeBlock)) {
         style.top = `calc(${
           timeBlock.hoursOffset - this.splitTimes[0][0].hoursOffset
-        } * ${this.HOUR_HEIGHT}px)`
-        style.height = `calc(${timeBlock.hoursLength} * ${this.HOUR_HEIGHT}px)`
+        } * ${this.hourHeight}px)`
+        style.height = `calc(${timeBlock.hoursLength} * ${this.hourHeight}px)`
       } else {
         style.top = `calc(${this.splitTimes[0].length} * ${
           this.timeslotHeight
         }px + ${this.SPLIT_GAP_HEIGHT}px + ${
           timeBlock.hoursOffset - this.splitTimes[1][0].hoursOffset
-        } * ${this.HOUR_HEIGHT}px)`
-        style.height = `calc(${timeBlock.hoursLength} * ${this.HOUR_HEIGHT}px)`
+        } * ${this.hourHeight}px)`
+        style.height = `calc(${timeBlock.hoursLength} * ${this.hourHeight}px)`
       }
       return style
     },
@@ -2773,11 +2927,17 @@ export default {
         },
       })
 
-      const pageStartDate = getDateDayOffset(
+      let pageStartDate = getDateDayOffset(
         new Date(this.event.dates[0]),
         this.page * this.maxDaysPerPage
       )
-      const pageEndDate = getDateDayOffset(pageStartDate, this.maxDaysPerPage)
+      let pageEndDate = getDateDayOffset(pageStartDate, this.maxDaysPerPage)
+      if (this.usingSundayWeek) {
+        const visible = this.days.filter((day) => day.dateObject)
+        pageStartDate = visible[0]?.dateObject ?? pageStartDate
+        const last = visible[visible.length - 1]?.dateObject ?? pageStartDate
+        pageEndDate = getDateDayOffset(last, 1)
+      }
       this.animateAvailability(tmpAvailability, pageStartDate, pageEndDate)
     },
     /** Animate the filling out of availability using setTimeout, between startDate and endDate */
@@ -3076,6 +3236,17 @@ export default {
         classStyle.style.backgroundColor = "#E5232333"
       }
 
+      if (this.useTimedEditColors) {
+        if (classStyle.style.backgroundColor === "#E5232333") {
+          classStyle.style.backgroundColor = "var(--poll-edit-unavailable, #E5232333)"
+        } else if (classStyle.style.backgroundColor === "#00994C77") {
+          classStyle.style.backgroundColor = "var(--poll-edit-available, #00994C77)"
+        } else if (classStyle.class.includes("tw-bg-yellow ")) {
+          classStyle.class = classStyle.class.replace("tw-bg-yellow ", "")
+          classStyle.style.backgroundColor = "var(--poll-edit-if-needed, #FFE8B8)"
+        }
+      }
+
       return classStyle
     },
     /** Returns the shared class string and style object for the given timeslot (either time timeslot or day timeslot) */
@@ -3332,6 +3503,7 @@ export default {
       return classStyle
     },
     getTimeslotVon(row, col) {
+      if (this.usingSundayWeek && !this.getDateFromRowCol(row, col)) return {}
       if (this.interactable) {
         return {
           click: () => {
@@ -3405,7 +3577,40 @@ export default {
       }
       return {}
     },
+    hoverCalendarEventTitle(e) {
+      this.hoveredCalendarEventTitle = this.getCalendarEventTitleAtPointer(e)
+    },
+    getCalendarEventTitleAtPointer(e) {
+      if (
+        !this.canHoverCalendarEventTitle ||
+        e.pointerType !== "mouse" ||
+        e.buttons
+      ) {
+        return ""
+      }
+
+      // Hit-test only the day under the pointer. Overlay blocks stay
+      // pointer-transparent so availability clicks and drags reach the grid.
+      const column = e.target.closest(".calendar-day-column")
+      if (!column) return ""
+      const crowdedBlocks = column.querySelectorAll(
+        "[data-crowded-title]:not(.fade-transition-leave-active)"
+      )
+      for (const block of crowdedBlocks) {
+        const { left, right, top, bottom } = block.getBoundingClientRect()
+        if (
+          e.clientX >= left &&
+          e.clientX < right &&
+          e.clientY >= top &&
+          e.clientY < bottom
+        ) {
+          return block.querySelector(".calendar-event-title").textContent.trim()
+        }
+      }
+      return ""
+    },
     resetCurTimeslot() {
+      this.hoveredCalendarEventTitle = ""
       // Only reset cur timeslot if it isn't being persisted
       if (this.timeslotSelected) return
 
@@ -4002,10 +4207,12 @@ export default {
     //#region Scroll
     // -----------------------------------
     onCalendarScroll(e) {
+      this.hoveredCalendarEventTitle = ""
       this.calendarMaxScroll = e.target.scrollWidth - e.target.offsetWidth
       this.calendarScrollLeft = e.target.scrollLeft
     },
     onScroll(e) {
+      this.hoveredCalendarEventTitle = ""
       this.checkElementsVisible()
     },
     /** Checks whether certain elements are visible and sets variables accoringly */
@@ -4029,6 +4236,14 @@ export default {
     // -----------------------------------
     //#region Pagination
     // -----------------------------------
+    toggleSundayWeek() {
+      this.showSundayWeek = !this.showSundayWeek
+      this.page = 0
+      this.timeslotSelected = false
+      this.tooltipContent = ""
+      this.resetCurTimeslot()
+      this.$nextTick(() => this.setTimeslotSize())
+    },
     nextPage(e) {
       e.stopImmediatePropagation()
       if (this.event.type === eventTypes.GROUP) {
@@ -4067,6 +4282,7 @@ export default {
     //#region Resize
     // -----------------------------------
     onResize() {
+      this.hoveredCalendarEventTitle = ""
       this.setTimeslotSize()
     },
     //#endregion
@@ -4435,10 +4651,18 @@ export default {
     },
     calendarEventsByDay(val, oldVal) {
       if (JSON.stringify(val) !== JSON.stringify(oldVal)) {
+        this.hoveredCalendarEventTitle = ""
         this.reanimateAvailability()
       }
     },
+    canHoverCalendarEventTitle(enabled) {
+      if (!enabled) this.hoveredCalendarEventTitle = ""
+    },
+    days() {
+      this.hoveredCalendarEventTitle = ""
+    },
     page() {
+      if (this.usingSundayWeek) this.curScheduledEvent = null
       this.$nextTick(() => {
         this.setTimeslotSize()
       })
@@ -4457,7 +4681,18 @@ export default {
         }, 100)
       },
     },
+    usingSundayWeek() {
+      this.page = 0
+    },
+    sundayPages(pages) {
+      if (this.usingSundayWeek && this.page >= pages.length) this.page = 0
+    },
     maxDaysPerPage() {
+      if (this.usingSundayWeek) {
+        this.page = 0
+        this.curScheduledEvent = null
+        return
+      }
       // Set page to 0 if user switches from portrait to landscape orientation and we're on an invalid page number,
       // i.e. we're on a page that displays 0 days
       if (this.page * this.maxDaysPerPage >= this.allDays.length) {

@@ -2,15 +2,13 @@
   <div class="tw-relative" ref="tooltipTrigger">
     <slot></slot>
     <div
-      v-if="isVisible && content"
+      v-if="isVisible && displayedContent"
       class="tw-pointer-events-none tw-fixed tw-z-50 tw-rounded-lg tw-bg-dark-gray tw-px-1.5 tw-py-1 tw-text-xs tw-text-white tw-shadow-lg tw-transition-opacity tw-duration-200"
-      :style="{
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-        transform: 'translate(-50%, -50%)',
-      }"
+      :class="privateContent && 'ph-no-capture private-tooltip'"
+      :role="privateContent ? 'tooltip' : null"
+      :style="popupStyle"
     >
-      {{ content }}
+      {{ displayedContent }}
     </div>
   </div>
 </template>
@@ -23,6 +21,10 @@ export default {
       type: String,
       default: "",
     },
+    privateContent: {
+      type: String,
+      default: "",
+    },
   },
   data() {
     return {
@@ -31,8 +33,29 @@ export default {
       showTimeout: null,
     }
   },
+  computed: {
+    displayedContent() {
+      return this.privateContent || this.content
+    },
+    popupStyle() {
+      const { x, y } = this.position
+      if (this.privateContent) {
+        return {
+          left: `clamp(8px, ${x + 8}px, calc(100vw - var(--popup-width) - 8px))`,
+          ...(y < 100
+            ? { top: `${y + 16}px` }
+            : { bottom: `calc(100% - ${y - 12}px)` }),
+        }
+      }
+      return {
+        left: `${x}px`,
+        top: `${y - 30}px`,
+        transform: "translate(-50%, -50%)",
+      }
+    },
+  },
   watch: {
-    content: {
+    displayedContent: {
       handler(newContent) {
         // Clear any existing timeout
         if (this.showTimeout) {
@@ -56,11 +79,11 @@ export default {
     handleMouseMove(e) {
       this.position = {
         x: e.clientX,
-        y: e.clientY - 30,
+        y: e.clientY,
       }
     },
     handleMouseEnter() {
-      if (this.content) {
+      if (this.displayedContent) {
         this.isVisible = true
       }
     },
@@ -105,3 +128,11 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.private-tooltip {
+  --popup-width: min(18rem, calc(100vw - 16px));
+  max-width: var(--popup-width);
+  overflow-wrap: anywhere;
+}
+</style>

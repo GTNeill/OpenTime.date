@@ -118,7 +118,10 @@
       </v-dialog>
 
       <div class="tw-mt-4">
-        <div class="tw-mx-auto tw-max-w-5xl">
+        <div
+          class="tw-mx-auto tw-max-w-5xl"
+          :class="isTimedPoll && 'min-[1720px]:tw-w-3/5 min-[1720px]:tw-max-w-none'"
+        >
           <div v-if="!isSettingSpecificTimes" class="tw-mx-4">
             <!-- Title and copy link -->
             <div class="tw-flex tw-items-center tw-text-black">
@@ -300,6 +303,7 @@
             :loadingCalendarEvents="loading"
             :calendarEventsMap="calendarEventsMap"
             :calendarPermissionGranted="calendarPermissionGranted"
+            :hour-height="isTimedPoll && $vuetify.breakpoint.width >= 1024 ? 72 : 60"
             :calendar-availabilities="calendarAvailabilities"
             :weekOffset.sync="weekOffset"
             :curGuestId="curGuestId"
@@ -586,6 +590,9 @@ export default {
       if (this.isGroup) return "group"
       else if (this.isSignUp) return "signup"
       else return "event"
+    },
+    isTimedPoll() {
+      return !this.event.daysOnly && !this.isGroup && !this.isSignUp
     },
     areUnsavedChanges() {
       return this.scheduleOverlapComponent?.unsavedChanges
