@@ -20,7 +20,7 @@
           calendar availability with each other!
         </div>
       </div>
-      <v-btn @click="join" color="primary" class="tw-mb-8"
+      <v-btn title="Use Google Calendar to join this group" @click="join" color="primary" class="tw-mb-8"
         >Join with Google Calendar</v-btn
       >
       <div class="tw-text-center tw-text-dark-gray">

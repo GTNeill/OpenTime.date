@@ -1,5 +1,5 @@
 <template>
-  <v-btn class="gsi-material-button" @click="(e) => $emit('click', e)">
+  <v-btn title="Continue with your Google account" class="gsi-material-button" @click="(e) => $emit('click', e)">
     <div class="gsi-material-button-state"></div>
     <div class="gsi-material-button-content-wrapper">
       <div class="gsi-material-button-icon">

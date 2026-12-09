@@ -12,6 +12,7 @@
         <v-card-text class="tw-flex tw-flex-col tw-items-center">
           <div class="tw-mb-4 tw-flex tw-w-full tw-flex-col tw-gap-y-2">
             <v-btn
+              title="Sign in with your Google account"
               block
               @click="signIn(calendarTypes.GOOGLE)"
               class="tw-bg-white"
@@ -29,6 +30,7 @@
               </div>
             </v-btn>
             <v-btn
+              title="Sign in with your Microsoft account"
               block
               @click="signIn(calendarTypes.OUTLOOK)"
               class="tw-bg-white"
@@ -65,6 +67,7 @@
                 @keydown.enter="submitEmail"
               />
               <v-btn
+                title="Continue with the email address you entered"
                 block
                 color="primary"
                 :loading="sending"
@@ -87,7 +90,7 @@
       <!-- Onboarding: name entry for new users -->
       <template v-else-if="step === 'onboarding'">
         <v-card-title class="tw-flex tw-items-center">
-          <v-btn icon small @click="step = 'select'" class="tw-mr-1">
+          <v-btn title="Return to the sign-in options" aria-label="Return to the sign-in options" icon small @click="step = 'select'" class="tw-mr-1">
             <v-icon>mdi-arrow-left</v-icon>
           </v-btn>
           What's your name?
@@ -127,6 +130,7 @@
             class="tw-mb-3"
           />
           <v-btn
+            title="Save your profile details and request a sign-in code"
             block
             color="primary"
             :loading="sending"
@@ -142,6 +146,8 @@
       <template v-else-if="step === 'otp'">
         <v-card-title class="tw-flex tw-items-center">
           <v-btn
+            title="Go back to the previous sign-in step"
+            aria-label="Go back to the previous sign-in step"
             icon
             small
             @click="step = isNewUser ? 'onboarding' : 'select'"
@@ -169,6 +175,7 @@
             class="tw-mb-2"
           />
           <v-btn
+            title="Verify your email sign-in code"
             block
             color="primary"
             :loading="verifying"
@@ -179,6 +186,7 @@
           </v-btn>
           <div class="tw-mt-3 tw-text-center">
             <v-btn
+              title="Request a new email sign-in code"
               text
               x-small
               :disabled="resendCooldown > 0"

@@ -10,6 +10,7 @@
         Join our Discord community for updates, feedback, and support!
       </span>
       <v-btn
+        title="Open the community Discord server"
         :href="discordUrl"
         target="_blank"
         outlined
@@ -22,6 +23,8 @@
       </v-btn>
     </div>
     <v-btn
+      title="Dismiss the Discord banner"
+      aria-label="Dismiss the Discord banner"
       icon
       small
       @click="dismiss"

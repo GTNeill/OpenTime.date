@@ -14,8 +14,8 @@
       <v-text-field solo placeholder="Feed URL" v-model="feedUrl" hide-details="auto" :error-messages="feedUrlError" />
       <v-text-field solo placeholder="Label" hide-details v-model="label" />
       <div class="tw-flex tw-items-center tw-gap-2">
-        <v-btn text class="tw-grow" @click="$emit('back')">Back</v-btn>
-        <v-btn :disabled="!enableSubmit" color="primary" class="tw-grow" :loading="loading"
+        <v-btn title="Go back to the previous step" text class="tw-grow" @click="$emit('back')">Back</v-btn>
+        <v-btn title="Connect the calendar using the feed URL" :disabled="!enableSubmit" color="primary" class="tw-grow" :loading="loading"
           @click="submit">Submit</v-btn>
       </div>
     </div>

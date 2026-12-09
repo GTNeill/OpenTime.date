@@ -7,6 +7,8 @@
         >
         <v-spacer />
         <v-btn
+          title="Close the When2meet import instructions"
+          aria-label="Close the When2meet import instructions"
           absolute
           @click="$emit('input', false)"
           icon
@@ -48,7 +50,7 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="primary" text @click="dialog = false"> Got it! </v-btn>
+        <v-btn title="Close the When2meet import instructions" color="primary" text @click="dialog = false"> Got it! </v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

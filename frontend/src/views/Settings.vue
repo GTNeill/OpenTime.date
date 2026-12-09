@@ -30,13 +30,14 @@
             <div v-if="profileUnsavedChanges">
               <div class="tw-mt-4">
                 <v-btn
+                  title="Discard unsaved profile changes"
                   @click="resetProfileChanges"
                   color="primary"
                   outlined
                   class="tw-mr-2"
                   >Cancel</v-btn
                 >
-                <v-btn @click="saveName" color="primary">Save changes</v-btn>
+                <v-btn title="Save your updated profile name" @click="saveName" color="primary">Save changes</v-btn>
               </div>
             </div>
           </v-expand-transition>
@@ -58,6 +59,7 @@
             availability.
           </div>
           <v-btn
+            title="Open Google’s settings to revoke this app’s access"
             outlined
             class="tw-text-red"
             href="https://myaccount.google.com/connections?filters=3,4&hl=en"
@@ -131,7 +133,7 @@
         <div class="tw-w-64">
           <v-dialog v-model="deleteDialog" width="400" persistent>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn outlined class="tw-text-red" block v-bind="attrs" v-on="on"
+              <v-btn title="Review how to delete your OpenTime.date account" outlined class="tw-text-red" block v-bind="attrs" v-on="on"
                 >Delete account</v-btn
               >
             </template>
@@ -154,8 +156,9 @@
               </div>
               <v-card-actions>
                 <v-spacer />
-                <v-btn text @click="deleteDialog = false">Cancel</v-btn>
+                <v-btn title="Keep your OpenTime.date account" text @click="deleteDialog = false">Cancel</v-btn>
                 <v-btn
+                  title="Delete your OpenTime.date account"
                   text
                   color="error"
                   @click="deleteAccount()"

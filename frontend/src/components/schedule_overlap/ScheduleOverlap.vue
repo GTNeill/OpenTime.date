@@ -11,6 +11,8 @@
               <div class="tw-grow">
                 <div class="tw-flex tw-items-center tw-justify-between">
                   <v-btn
+                    title="Show the previous set of dates"
+                    aria-label="Show the previous set of dates"
                     :class="hasPrevPage ? 'tw-visible' : 'tw-invisible'"
                     class="tw-border-gray"
                     outlined
@@ -24,6 +26,8 @@
                     {{ curMonthText }}
                   </div>
                   <v-btn
+                    title="Show the next set of dates"
+                    aria-label="Show the next set of dates"
                     :class="hasNextPage ? 'tw-visible' : 'tw-invisible'"
                     class="tw-border-gray"
                     outlined
@@ -84,7 +88,7 @@
                         <v-icon small>mdi-information-outline</v-icon>
                         {{ hintText }}
                       </div>
-                      <v-icon small @click="closeHint">mdi-close</v-icon>
+                      <v-icon title="Dismiss this hint" aria-label="Dismiss this hint" small @click="closeHint">mdi-close</v-icon>
                     </div>
                   </div>
                 </v-expand-transition>
@@ -129,6 +133,8 @@
                     class="tw-sticky tw-top-14 tw-ml-0.5 tw-self-start tw-pt-1.5 sm:tw-top-16 sm:-tw-ml-2"
                   >
                     <v-btn
+                      title="Show the previous set of dates"
+                      aria-label="Show the previous set of dates"
                       class="tw-border-gray"
                       outlined
                       icon
@@ -470,7 +476,7 @@
                         <v-icon small>mdi-information-outline</v-icon>
                         {{ hintText }}
                       </div>
-                      <v-icon small @click="closeHint">mdi-close</v-icon>
+                      <v-icon title="Dismiss this hint" aria-label="Dismiss this hint" small @click="closeHint">mdi-close</v-icon>
                     </div>
                   </div>
                 </v-expand-transition>
@@ -525,7 +531,7 @@
                   :class="hasNextPage ? 'tw-visible' : 'tw-invisible'"
                   class="tw-sticky tw-top-14 -tw-mr-2 tw-self-start tw-pt-1.5 sm:tw-top-16"
                 >
-                  <v-btn class="tw-border-gray" outlined icon @click="nextPage"
+                  <v-btn title="Show the next set of dates" aria-label="Show the next set of dates" class="tw-border-gray" outlined icon @click="nextPage"
                     ><v-icon>mdi-chevron-right</v-icon></v-btn
                   >
                 </div>
@@ -637,10 +643,10 @@
                       </v-card-text>
                       <v-card-actions>
                         <v-spacer />
-                        <v-btn text @click="editGuestNameDialog = false"
+                        <v-btn title="Keep the current guest name" text @click="editGuestNameDialog = false"
                           >Cancel</v-btn
                         >
-                        <v-btn text color="primary" @click="saveGuestName"
+                        <v-btn title="Save the updated guest name" text color="primary" @click="saveGuestName"
                           >Save</v-btn
                         >
                       </v-card-actions>
@@ -712,6 +718,7 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-btn
+                            title="Choose calendars, working hours, and buffer settings"
                             outlined
                             class="tw-border-gray tw-text-sm"
                             v-on="on"
@@ -725,7 +732,7 @@
                           <v-card-title class="tw-flex">
                             <div>Calendar options</div>
                             <v-spacer />
-                            <v-btn icon @click="calendarOptionsDialog = false">
+                            <v-btn title="Close the calendar options dialog" aria-label="Close the calendar options dialog" icon @click="calendarOptionsDialog = false">
                               <v-icon>mdi-close</v-icon>
                             </v-btn>
                           </v-card-title>
@@ -788,10 +795,11 @@
                       >
                       <v-card-actions>
                         <v-spacer />
-                        <v-btn text @click="deleteAvailabilityDialog = false"
+                        <v-btn title="Keep your current availability or group membership" text @click="deleteAvailabilityDialog = false"
                           >Cancel</v-btn
                         >
                         <v-btn
+                          :title="isGroup ? 'Leave this availability group' : 'Delete your availability response'"
                           text
                           color="error"
                           @click="
@@ -891,7 +899,7 @@
                       {{ hintText }}
                     </div>
                   </div>
-                  <v-icon small @click="closeHint">mdi-close</v-icon>
+                  <v-icon title="Dismiss this hint" aria-label="Dismiss this hint" small @click="closeHint">mdi-close</v-icon>
                 </div>
               </div>
             </template>

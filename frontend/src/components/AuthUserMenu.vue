@@ -3,7 +3,7 @@
   <span>
     <v-menu v-if="authUser" offset-y left>
       <template v-slot:activator="{ on }">
-        <v-btn id="user-menu-btn" icon :width="size" :height="size" v-on="on">
+        <v-btn title="Open your account menu" aria-label="Open your account menu" id="user-menu-btn" icon :width="size" :height="size" v-on="on">
           <UserAvatarContent :user="authUser" :size="size" />
         </v-btn>
       </template>
@@ -21,14 +21,14 @@
             Add team member
           </v-list-item-title>
         </v-list-item> -->
-        <v-list-item id="settings-btn" @click="goToSettings">
+        <v-list-item title="Manage your account and connected calendars" id="settings-btn" @click="goToSettings">
           <v-list-item-title class="tw-flex tw-items-center tw-gap-1">
             <v-icon class="tw-mr-1" small color="black">mdi-cog</v-icon>
             Settings
           </v-list-item-title>
         </v-list-item>
         <v-divider></v-divider>
-        <v-list-item id="sign-out-btn" @click="signOut">
+        <v-list-item title="Sign out of OpenTime.date" id="sign-out-btn" @click="signOut">
           <v-list-item-title class="red--text tw-flex tw-items-center tw-gap-1">
             <v-icon class="tw-mr-1" small color="red">mdi-logout</v-icon>
             Sign Out

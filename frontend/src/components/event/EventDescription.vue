@@ -14,6 +14,8 @@
         </div>
       </div>
       <v-btn
+        title="Open the event description editor"
+        aria-label="Open the event description editor"
         v-if="canEdit"
         key="edit-description-btn"
         class="-tw-my-1"
@@ -26,6 +28,7 @@
     </div>
 
     <v-btn
+      title="Open the event description editor"
       v-else-if="canEdit && !isEditing"
       text
       class="-tw-ml-2 tw-mt-0 tw-w-min tw-px-2 tw-text-dark-gray"
@@ -53,6 +56,8 @@
           hide-details
         ></v-textarea>
         <v-btn
+          title="Discard the description changes"
+          aria-label="Discard the description changes"
           icon
           :small="isPhone"
           @click="
@@ -62,7 +67,7 @@
         >
           <v-icon>mdi-close</v-icon>
         </v-btn>
-        <v-btn icon :small="isPhone" color="primary" @click="saveDescription"
+        <v-btn title="Save the updated event description" aria-label="Save the updated event description" icon :small="isPhone" color="primary" @click="saveDescription"
           ><v-icon>mdi-check</v-icon></v-btn
         >
       </div>

@@ -9,7 +9,7 @@
       <v-card-title class="tw-flex">
         <div>Join slot <span v-if="!authUser">as</span></div>
         <v-spacer />
-        <v-btn icon @click="$emit('input', false)">
+        <v-btn title="Close without joining this time slot" aria-label="Close without joining this time slot" icon @click="$emit('input', false)">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
@@ -66,6 +66,7 @@
           <div class="tw-flex">
             <v-spacer />
             <v-btn
+              title="Save your details and join this time slot"
               @click="submit"
               class="tw-bg-green"
               :dark="formValid"

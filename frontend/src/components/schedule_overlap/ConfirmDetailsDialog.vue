@@ -8,14 +8,14 @@
       <v-card-title class="tw-flex">
         <div>Confirm details</div>
         <v-spacer />
-        <v-btn icon @click="$emit('input', false)">
+        <v-btn title="Close the scheduling details" aria-label="Close the scheduling details" icon @click="$emit('input', false)">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
       <v-card-text class="tw-px-0">
         <v-expansion-panels accordion mandatory flat>
           <v-expansion-panel>
-            <v-expansion-panel-header class="tw-font-medium">
+            <v-expansion-panel-header title="Show or hide attendee details" class="tw-font-medium">
               Attendees
             </v-expansion-panel-header>
             <v-expansion-panel-content>
@@ -108,7 +108,7 @@
             </v-expansion-panel-content>
           </v-expansion-panel>
           <v-expansion-panel>
-            <v-expansion-panel-header class="tw-font-medium">
+            <v-expansion-panel-header title="Show or hide location and description fields" class="tw-font-medium">
               Location & description (optional)
             </v-expansion-panel-header>
             <v-expansion-panel-content>
@@ -134,6 +134,7 @@
       <v-card-actions>
         <v-spacer />
         <v-btn
+          title="Confirm the meeting details"
           color="primary"
           @click="confirm"
           :disabled="!confirmEnabled"

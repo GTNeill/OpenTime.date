@@ -8,6 +8,7 @@
         {{ eventType.header }}
       </div>
       <v-btn
+        title="Set up a new folder for events"
         v-if="eventType.header === 'Events I created'"
         text
         @click="createFolder"
@@ -18,6 +19,7 @@
       </v-btn>
       <div
         v-if="eventType.events.length > defaultNumEventsToShow"
+        :title="showAll ? 'Show fewer events' : 'Show all events'"
         @click="toggleShowAll"
         class="tw-mt-2 tw-cursor-pointer tw-text-sm tw-font-normal tw-text-very-dark-gray sm:tw-hidden"
       >
@@ -63,6 +65,7 @@
         </div>
       </v-expand-transition>
       <div
+        :title="showAll ? 'Show fewer events' : 'Show all events'"
         @click="toggleShowAll"
         class="tw-mt-4 tw-hidden tw-cursor-pointer tw-text-sm tw-text-very-dark-gray sm:tw-block"
       >

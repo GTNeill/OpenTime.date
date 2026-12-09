@@ -90,6 +90,7 @@
       >
         <template v-if="state !== states.SCHEDULE_EVENT">
           <v-btn
+            title="Start scheduling by picking a time on the grid"
             outlined
             class="tw-w-full tw-text-blue"
             @click="(e) => $emit('scheduleEvent', e)"
@@ -100,6 +101,7 @@
         </template>
         <template v-else>
           <v-btn
+            title="Exit scheduling without creating an invitation"
             outlined
             class="tw-mr-1 tw-text-red"
             @click="(e) => $emit('cancelScheduleEvent', e)"
@@ -109,6 +111,7 @@
           <v-menu offset-y class="tw-z-20">
             <template v-slot:activator="{ on, attrs }">
               <v-btn
+                title="Start scheduling by picking a time on the grid"
                 :disabled="!allowScheduleEvent"
                 class="tw-bg-blue tw-text-white"
                 v-bind="attrs"
@@ -118,7 +121,7 @@
               </v-btn>
             </template>
             <v-list dense>
-              <v-list-item @click="(e) => $emit('confirmScheduleEvent', true)">
+              <v-list-item title="Continue in Google Calendar" @click="(e) => $emit('confirmScheduleEvent', true)">
                 <v-img
                   src="@/assets/gcal_logo.png"
                   class="tw-mr-2 tw-flex-none"
@@ -129,7 +132,7 @@
                   <v-list-item-title>Google Calendar</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-              <v-list-item @click="(e) => $emit('confirmScheduleEvent', false)">
+              <v-list-item title="Continue in Outlook" @click="(e) => $emit('confirmScheduleEvent', false)">
                 <v-img
                   src="@/assets/outlook_logo.svg"
                   class="tw-mr-2 tw-flex-none"

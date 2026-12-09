@@ -73,9 +73,10 @@
         </v-card-text>
 
         <v-card-actions v-if="isOwner">
-          <v-btn class="tw-px-6" @click="goHome" text>Back</v-btn>
+          <v-btn title="Return home without accepting the invitation" class="tw-px-6" @click="goHome" text>Back</v-btn>
           <v-spacer />
           <v-btn
+            title="Accept the invitation and share group availability"
             color="primary"
             @click="acceptInvitation"
             :disabled="!calendarPermissionGranted"
@@ -86,7 +87,7 @@
         <v-card-actions v-else>
           <v-dialog v-model="rejectDialog" width="400" persistent>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn text class="tw-text-dark-gray" v-bind="attrs" v-on="on"
+              <v-btn title="Review how to decline this group invitation" text class="tw-text-dark-gray" v-bind="attrs" v-on="on"
                 >Reject invitation</v-btn
               >
             </template>
@@ -98,12 +99,13 @@
               <v-card-actions>
                 <v-spacer />
                 <v-btn
+                  title="Keep the invitation open"
                   text
                   class="tw-text-dark-gray"
                   @click="rejectDialog = false"
                   >Cancel</v-btn
                 >
-                <v-btn text @click="rejectInvitation" color="error"
+                <v-btn title="Decline this group invitation" text @click="rejectInvitation" color="error"
                   >I'm sure</v-btn
                 >
               </v-card-actions>
@@ -111,6 +113,7 @@
           </v-dialog>
           <v-spacer />
           <v-btn
+            title="Accept and join the availability group"
             class="tw-bg-green tw-px-5 tw-text-white tw-transition-opacity"
             @click="acceptInvitation"
             :disabled="!calendarPermissionGranted"

@@ -40,8 +40,9 @@
       </div>
     </div>
     <div class="tw-flex tw-items-center tw-gap-2">
-      <v-btn text class="tw-grow" @click="$emit('back')">Back</v-btn>
+      <v-btn title="Go back to the previous step" text class="tw-grow" @click="$emit('back')">Back</v-btn>
       <v-btn
+        title="Continue to account setup"
         color="primary"
         class="tw-grow"
         :disabled="!authUser"

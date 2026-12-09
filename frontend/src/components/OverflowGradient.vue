@@ -8,6 +8,7 @@
     }"
   >
     <v-btn
+      title="Scroll to the bottom to see more"
       v-if="showArrow"
       fab
       x-small

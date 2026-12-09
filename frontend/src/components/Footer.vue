@@ -6,10 +6,11 @@
     <div class="opentime-footer__inner">
       <router-link :to="{ name: 'landing' }"><Logo /></router-link>
       <nav aria-label="Footer">
-        <v-btn text small :to="{ name: 'about' }">About</v-btn>
-        <v-btn text small :to="{ name: 'privacy-policy' }">Privacy</v-btn>
-        <v-btn text small :to="{ name: 'cookie-settings' }">Cookies</v-btn>
+        <v-btn title="Learn about OpenTime.date and the original Timeful project" text small :to="{ name: 'about' }">About</v-btn>
+        <v-btn title="Read how OpenTime.date handles your information" text small :to="{ name: 'privacy-policy' }">Privacy</v-btn>
+        <v-btn title="Manage optional analytics and browser storage preferences" text small :to="{ name: 'cookie-settings' }">Cookies</v-btn>
         <v-btn
+          :title="dark ? 'Switch to light mode' : 'Switch to dark mode'"
           text
           small
           :aria-pressed="String(dark)"
@@ -21,6 +22,7 @@
           Dark mode
         </v-btn>
         <v-btn
+          title="Open the original Timeful source repository"
           outlined
           small
           href="https://github.com/schej-it/timeful.app"
@@ -30,6 +32,7 @@
           Built on timeful
         </v-btn>
         <v-btn
+          title="Support OpenTime.date on Ko-fi"
           depressed
           small
           class="opentime-footer__coffee"

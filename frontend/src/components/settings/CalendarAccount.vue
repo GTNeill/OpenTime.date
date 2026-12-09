@@ -45,6 +45,7 @@
               icon
               v-bind="attrs"
               v-on="on"
+              :aria-label="reauthenticateBtnText"
               @click="reauthenticateCalendarAccount"
             >
               <v-icon>mdi-alert-circle</v-icon>
@@ -58,6 +59,8 @@
 
       <!-- Delete account button -->
       <v-btn
+        title="Review how to disconnect this calendar account"
+        aria-label="Review how to disconnect this calendar account"
         icon
         :class="`tw-opacity-${
           account.email == selectedRemoveEmail && removeDialog ? '100' : '0'

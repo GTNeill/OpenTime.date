@@ -7,7 +7,7 @@
         >
         <v-card-text class="tw-p-0">
           <div class="tw-flex tw-flex-col tw-gap-2">
-            <v-btn block @click="$emit('addGoogleCalendar')">
+            <v-btn title="Connect a Google Calendar account" block @click="$emit('addGoogleCalendar')">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-img
                   class="tw-flex-initial"
@@ -20,7 +20,7 @@
                 <v-spacer />
               </div>
             </v-btn>
-            <v-btn block @click="state = states.APPLE_CREDENTIALS">
+            <v-btn title="Connect an Apple Calendar account" block @click="state = states.APPLE_CREDENTIALS">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-img
                   class="tw-flex-initial"
@@ -33,7 +33,7 @@
                 <v-spacer />
               </div>
             </v-btn>
-            <v-btn block @click="$emit('addOutlookCalendar')">
+            <v-btn title="Connect an Outlook Calendar account" block @click="$emit('addOutlookCalendar')">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-img
                   class="tw-flex-initial"
@@ -46,7 +46,7 @@
                 <v-spacer />
               </div>
             </v-btn>
-            <v-btn block @click="state = states.ICS_CREDENTIALS">
+            <v-btn title="Connect a calendar by its ICS feed URL" block @click="state = states.ICS_CREDENTIALS">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-icon
                   class="tw-flex-initial"

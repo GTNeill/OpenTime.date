@@ -2,6 +2,7 @@
 <template>
   <div>
     <v-btn
+      :title="value ? `Collapse ${label}` : `Expand ${label}`"
       class="-tw-ml-2 tw-w-[calc(100%+1rem)] tw-justify-between tw-px-2"
       block
       text

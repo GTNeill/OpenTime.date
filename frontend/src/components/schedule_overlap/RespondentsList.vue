@@ -28,7 +28,7 @@
           <v-spacer />
           <v-menu right offset-x>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn icon v-on="on" v-bind="attrs"
+              <v-btn title="Open actions for the response list" aria-label="Open actions for the response list" icon v-on="on" v-bind="attrs"
                 ><v-icon>mdi-dots-vertical</v-icon></v-btn
               >
             </template>
@@ -36,6 +36,7 @@
               <v-dialog v-model="exportCsvDialog.visible" width="400">
                 <template v-slot:activator="{ on, attrs }">
                   <v-list-item
+                    title="Download availability as a CSV file"
                     id="export-csv-btn"
                     v-on="on"
                     v-bind="attrs"
@@ -60,12 +61,14 @@
                   <v-card-actions>
                     <v-spacer />
                     <v-btn
+                      title="Close without downloading a file"
                       text
                       @click="exportCsvDialog.visible = false"
                       :disabled="exportCsvDialog.loading"
                       >Cancel</v-btn
                     >
                     <v-btn
+                      title="Download the selected responses as a CSV file"
                       text
                       @click="exportCsv"
                       color="primary"
@@ -193,12 +196,13 @@
                 >
                   <v-menu right offset-x>
                     <template v-slot:activator="{ on, attrs }">
-                      <v-btn icon v-on="on" v-bind="attrs">
+                      <v-btn title="Open actions for this response" aria-label="Open actions for this response" icon v-on="on" v-bind="attrs">
                         <v-icon small color="#4F4F4F">mdi-dots-vertical</v-icon>
                       </v-btn>
                     </template>
                     <v-list class="tw-py-1" dense>
                       <v-list-item
+                        title="Edit this guest’s availability"
                         v-if="isGuest(user)"
                         @click="$emit('editGuestAvailability', user._id)"
                       >
@@ -210,6 +214,7 @@
                         </v-list-item-title>
                       </v-list-item>
                       <v-list-item
+                        title="Remove this guest’s availability"
                         v-if="isOwner && !isGroup"
                         @click="() => showDeleteAvailabilityDialog(user)"
                       >
@@ -225,6 +230,8 @@
                 </template>
                 <template v-else>
                   <v-btn
+                    title="Edit this guest’s availability"
+                    aria-label="Edit this guest’s availability"
                     v-if="isGuest(user)"
                     small
                     icon
@@ -233,6 +240,8 @@
                     ><v-icon small color="#4F4F4F">mdi-pencil</v-icon></v-btn
                   >
                   <v-btn
+                    title="Review how to remove this guest’s availability"
+                    aria-label="Review how to remove this guest’s availability"
                     v-if="isOwner && !isGroup"
                     small
                     icon
@@ -286,6 +295,7 @@
       </div>
       <template v-if="!isPhone">
         <v-btn
+          :title="authUser ? 'Enter availability on behalf of a guest' : 'Enter your availability as a guest'"
           v-if="
             !isGroup &&
             (authUser || guestAddedAvailability) &&
@@ -362,8 +372,9 @@
         >
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="deleteAvailabilityDialog = false">Cancel</v-btn>
+          <v-btn title="Keep this response" text @click="deleteAvailabilityDialog = false">Cancel</v-btn>
           <v-btn
+            title="Delete the selected availability response"
             text
             color="error"
             @click="
@@ -393,6 +404,7 @@
     </v-switch>
 
     <v-btn
+      :title="authUser ? 'Enter availability on behalf of a guest' : 'Enter your availability as a guest'"
       v-if="
         !maxHeight &&
         isPhone &&

@@ -37,6 +37,7 @@
         <v-spacer />
 
         <v-btn
+          title="Set up a new availability poll"
           v-if="$route.name === 'event'"
           id="top-right-create-btn"
           text
@@ -45,6 +46,7 @@
           Create an event
         </v-btn>
         <v-btn
+          title="Support OpenTime.date on Ko-fi"
           v-if="!isPhone"
           text
           href="https://ko-fi.com/georgeneill"
@@ -54,6 +56,7 @@
           Buy me a coffee
         </v-btn>
         <v-btn
+          title="Choose what to create: an event, group, or sign-up form"
           v-if="$route.name === 'home' && !isPhone"
           color="primary"
           class="tw-mx-2 tw-rounded-md"
@@ -67,7 +70,7 @@
         <div v-if="authUser" class="sm:tw-ml-4">
           <AuthUserMenu />
         </div>
-        <v-btn v-else id="top-right-sign-in-btn" text @click="signIn">
+        <v-btn title="Open the sign-in page" v-else id="top-right-sign-in-btn" text @click="signIn">
           Sign in
         </v-btn>
       </div>
@@ -226,6 +229,7 @@ import AutoSnackbar from "@/components/AutoSnackbar"
 import AuthUserMenu from "@/components/AuthUserMenu.vue"
 import SignInNotSupportedDialog from "@/components/SignInNotSupportedDialog.vue"
 import Footer from "@/components/Footer.vue"
+import { hasAnalyticsConsent } from "@/utils/cookie_utils"
 import { setThemePreference } from "@/utils/theme_preference"
 import Logo from "@/components/Logo.vue"
 import isWebview from "is-ua-webview"
@@ -296,12 +300,12 @@ export default {
     },
     ...mapMutations([
       "setAuthUser",
-      "setSignUpFormEnabled",
       "setFeatureFlagsLoaded",
     ]),
     ...mapActions(["getEvents", "createNew"]),
     handleScroll(e) {
       this.scrollY = window.scrollY
+    this.setFeatureFlags()
     },
     _createNew(eventOnly = false) {
       this.$posthog.capture("create_new_button_clicked", {
@@ -358,19 +362,11 @@ export default {
     },
     _emailSignIn(user) {
       this.setAuthUser(user)
-      this.$posthog?.identify(user._id, {
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      })
       if (this.$route.name === "landing") {
         this.$router.push({ name: "home" })
       }
     },
     setFeatureFlags() {
-      if (!this.$posthog) return
-
-      // this.setSignUpFormEnabled(this.$posthog.isFeatureEnabled("sign-up-form"))
       this.setFeatureFlagsLoaded(true)
     },
   },
@@ -379,12 +375,6 @@ export default {
     await get("/user/profile")
       .then((authUser) => {
         this.setAuthUser(authUser)
-
-        this.$posthog?.identify(authUser._id, {
-          email: authUser.email,
-          firstName: authUser.firstName,
-          lastName: authUser.lastName,
-        })
       })
       .catch(() => {
         this.setAuthUser(null)
@@ -402,6 +392,7 @@ export default {
   mounted() {
     this.mounted = true
     this.scrollY = window.scrollY
+    this.setFeatureFlags()
   },
 
   beforeDestroy() {
@@ -412,13 +403,12 @@ export default {
     $route: {
       immediate: true,
       async handler() {
-        const originalHref = window.location.href
         if (this.$route.name) {
-          this.$posthog?.capture("$pageview")
+          this.$posthog?.capture("$pageview", { route: this.$route.name })
         }
 
         // Check for poster query parameter
-        if (this.$route.query.p) {
+        if (this.$route.query.p && hasAnalyticsConsent()) {
           let location = null
           try {
             location = await getLocation()
@@ -427,24 +417,9 @@ export default {
           }
 
           post("/analytics/scanned-poster", {
-            url: originalHref,
+            url: window.location.origin + this.$route.path,
             location,
           })
-        }
-      },
-    },
-    authUser: {
-      immediate: true,
-      handler() {
-        if (this.$posthog) {
-          this.setFeatureFlags()
-          // Check feature flags (only if posthog is enabled)
-          // this.$posthog.setPersonPropertiesForFlags({
-          //   email: this.authUser?.email,
-          // })
-          // this.$posthog.onFeatureFlags(() => {
-          //   this.setFeatureFlags()
-          // })
         }
       },
     },

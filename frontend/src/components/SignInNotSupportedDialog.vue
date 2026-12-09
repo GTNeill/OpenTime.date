@@ -15,7 +15,7 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer />
-        <v-btn text class="tw-text-green" @click="$emit('input', false)">
+        <v-btn title="Dismiss the browser compatibility notice" text class="tw-text-green" @click="$emit('input', false)">
           Ok
         </v-btn>
       </v-card-actions>

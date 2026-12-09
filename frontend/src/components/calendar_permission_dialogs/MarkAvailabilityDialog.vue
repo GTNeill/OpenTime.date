@@ -16,7 +16,7 @@
             You can always manually edit after autofilling
           </div>
           <div class="tw-flex tw-flex-col tw-gap-2">
-            <v-btn block @click="autofillWithGcal" class="tw-bg-white">
+            <v-btn title="Fill in availability from Google Calendar" block @click="autofillWithGcal" class="tw-bg-white">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-img
                   class="tw-flex-initial"
@@ -29,7 +29,7 @@
                 <v-spacer />
               </div>
             </v-btn>
-            <v-btn block @click="autofillWithApple" class="tw-bg-white">
+            <v-btn title="Fill in availability from Apple Calendar" block @click="autofillWithApple" class="tw-bg-white">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-img
                   class="tw-flex-initial"
@@ -42,7 +42,7 @@
                 <v-spacer />
               </div>
             </v-btn>
-            <v-btn block @click="autofillWithOutlook" class="tw-bg-white">
+            <v-btn title="Fill in availability from Outlook Calendar" block @click="autofillWithOutlook" class="tw-bg-white">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-img
                   class="tw-flex-initial"
@@ -55,7 +55,7 @@
                 <v-spacer />
               </div>
             </v-btn>
-            <v-btn block @click="autofillWithICS" class="tw-bg-white">
+            <v-btn title="Fill in availability from a calendar feed URL" block @click="autofillWithICS" class="tw-bg-white">
               <div class="tw-flex tw-w-full tw-items-center tw-gap-2">
                 <v-icon
                   class="tw-flex-initial"
@@ -77,7 +77,7 @@
               </div>
               <v-divider />
             </div>
-            <v-btn @click="setAvailabilityManually" block>Manually</v-btn>
+            <v-btn title="Enter your availability without connecting a calendar" @click="setAvailabilityManually" block>Manually</v-btn>
           </div>
         </div>
       </v-expand-transition>

@@ -9,7 +9,7 @@
       <v-card-title class="tw-flex">
         <div>Continue as guest</div>
         <v-spacer />
-        <v-btn icon @click="$emit('input', false)">
+        <v-btn title="Close the guest dialog" aria-label="Close the guest dialog" icon @click="$emit('input', false)">
           <v-icon>mdi-close</v-icon>
         </v-btn>
       </v-card-title>
@@ -44,6 +44,7 @@
           <div class="tw-flex">
             <v-spacer />
             <v-btn
+              title="Save your name and continue as a guest"
               @click="submit"
               class="tw-bg-green"
               :dark="formValid"

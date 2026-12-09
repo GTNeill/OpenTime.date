@@ -5,6 +5,7 @@
       'tw-border-green': toggled,
       'tw-border-light-gray-stroke': !toggled,
     }"
+    :title="toggled ? 'Hide this answer' : 'Show the answer to this question'"
     @click="() => (toggled = !toggled)"
   >
     <div
@@ -42,7 +43,7 @@
             class="tw-mt-6 tw-text-sm tw-font-medium tw-text-dark-gray"
           >
             *
-            <a @click.stop="$emit('signIn')" class="tw-text-green tw-underline"
+            <a title="Open the sign-in dialog" @click.stop="$emit('signIn')" class="tw-text-green tw-underline"
               >Sign in</a
             >
             to use this feature

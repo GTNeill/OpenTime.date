@@ -23,6 +23,8 @@
 
     <v-scale-transition appear origin="center">
       <v-btn
+        title="Open the add-friend menu"
+        aria-label="Open the add-friend menu"
         fab
         absolute
         dark

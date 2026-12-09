@@ -15,7 +15,7 @@
         <div>
           (<span :class="!hasCapacity && 'tw-text-green'">{{ numberResponses }}/{{ signUpBlock.capacity }}</span>)
         </div>
-        <v-btn v-if="isEditing" icon x-small @click="isEditingName = true">
+        <v-btn title="Edit the name of this sign-up block" aria-label="Edit the name of this sign-up block" v-if="isEditing" icon x-small @click="isEditingName = true">
           <v-icon x-small>mdi-pencil</v-icon>
         </v-btn>
       </div>
@@ -30,10 +30,10 @@
           autofocus
           @keyup.enter="saveName"
         ></v-text-field>
-        <v-btn icon small @click="cancelEditName">
+        <v-btn title="Discard changes to the block name" aria-label="Discard changes to the block name" icon small @click="cancelEditName">
           <v-icon small>mdi-undo</v-icon>
         </v-btn>
-        <v-btn icon small color="primary" @click="saveName">
+        <v-btn title="Save the sign-up block name" aria-label="Save the sign-up block name" icon small color="primary" @click="saveName">
           <v-icon small>mdi-check</v-icon>
         </v-btn>
       </div>

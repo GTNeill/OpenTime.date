@@ -17,7 +17,7 @@
         <span class="tw-text-sm">Potential meeting times</span>
       </div>
     </div>
-    <v-btn color="primary" @click="saveTempTimes" :disabled="numTempTimes === 0"
+    <v-btn title="Save these times and continue to the next step" color="primary" @click="saveTempTimes" :disabled="numTempTimes === 0"
       >Next</v-btn
     >
   </div>

@@ -61,13 +61,13 @@
           offset-x
         >
           <template v-slot:activator="{ on, attrs }">
-            <v-btn plain icon v-bind="attrs" v-on="on" @click.prevent>
+            <v-btn title="Open actions for this event" aria-label="Open actions for this event" plain icon v-bind="attrs" v-on="on" @click.prevent>
               <v-icon>mdi-dots-vertical</v-icon>
             </v-btn>
           </template>
 
           <v-list class="tw-py-1" dense>
-            <v-list-item @click="copyLink">
+            <v-list-item title="Copy the event link" @click="copyLink">
               <v-list-item-content>
                 <v-list-item-title>Copy link</v-list-item-title>
               </v-list-item-content>
@@ -80,7 +80,12 @@
               persistent
             >
               <template v-slot:activator="{ on, attrs }">
-                <v-list-item id="duplicate-event-btn" v-bind="attrs" v-on="on">
+                <v-list-item
+                  id="duplicate-event-btn"
+                  title="Make a copy of this event"
+                  v-bind="attrs"
+                  v-on="on"
+                >
                   <v-list-item-content>
                     <v-list-item-title>Duplicate</v-list-item-title>
                   </v-list-item-content>
@@ -108,12 +113,14 @@
                 <v-card-actions>
                   <v-spacer />
                   <v-btn
+                    title="Keep this event without making a copy"
                     text
                     @click="duplicateDialog = false"
                     :disabled="duplicateDialogOptions.loading"
                     >Cancel</v-btn
                   >
                   <v-btn
+                    title="Make a copy of this event"
                     text
                     color="primary"
                     @click="duplicateEvent"
@@ -143,13 +150,14 @@
                 </v-list-item>
               </template>
               <v-list dense class="tw-py-1">
-                <v-list-item @click="moveEventToFolder(null)" class="tw-pr-1">
+                <v-list-item title="Move this event out of its folder" @click="moveEventToFolder(null)" class="tw-pr-1">
                   <v-list-item-title>No folder</v-list-item-title>
                   <v-list-item-action v-if="folderId === null">
                     <v-icon small>mdi-check</v-icon>
                   </v-list-item-action>
                 </v-list-item>
                 <v-list-item
+                  title="Move this event to this folder"
                   v-for="folder in folders"
                   :key="folder._id"
                   @click="moveEventToFolder(folder._id)"
@@ -163,7 +171,7 @@
               </v-list>
             </v-menu>
             <v-divider />
-            <v-list-item @click="_archiveEvent">
+            <v-list-item :title="event.isArchived ? 'Restore this event from the archive' : 'Move this event to the archive'" @click="_archiveEvent">
               <v-list-item-title>{{
                 event.isArchived ? "Unarchive" : "Archive"
               }}</v-list-item-title>
@@ -172,6 +180,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-list-item
                   id="delete-event-btn"
+                  title="Open the confirmation to delete this event"
                   class="red--text"
                   v-bind="attrs"
                   v-on="on"
@@ -189,8 +198,8 @@
                 >
                 <v-card-actions>
                   <v-spacer />
-                  <v-btn text @click="removeDialog = false">Cancel</v-btn>
-                  <v-btn text color="error" @click="removeEvent"
+                  <v-btn title="Keep this event" text @click="removeDialog = false">Cancel</v-btn>
+                  <v-btn title="Delete this event and its responses" text color="error" @click="removeEvent"
                     >I'm sure</v-btn
                   >
                 </v-card-actions>

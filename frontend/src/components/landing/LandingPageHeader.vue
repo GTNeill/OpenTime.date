@@ -2,7 +2,7 @@
   <div v-if="isPhone">
     <v-menu v-model="menuOpen">
       <template v-slot:activator="{ on, attrs }">
-        <v-btn icon v-bind="attrs" v-on="on">
+        <v-btn title="Open the site navigation menu" aria-label="Open the site navigation menu" icon v-bind="attrs" v-on="on">
           <v-icon>mdi-menu</v-icon>
         </v-btn>
       </template>

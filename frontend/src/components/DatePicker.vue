@@ -45,6 +45,28 @@ export default {
   },
 
   methods: {
+    // Vuetify renders these controls internally rather than accepting titles.
+    setControlTitles() {
+      const picker = this.datePickerEl
+      picker.querySelectorAll(".v-date-picker-header button").forEach((button) => {
+        button.title = button.getAttribute("aria-label") ||
+          (picker.querySelector(".v-date-picker-table--month") ? "Choose a year" : "Choose a month")
+      })
+      picker.querySelectorAll(".v-date-picker-table--date button").forEach((button) => {
+        if (button.disabled) {
+          button.title = "This date is unavailable"
+        } else {
+          button.title = button.classList.contains("v-btn--active") ? "Remove this date" : "Select this date"
+        }
+      })
+      picker.querySelectorAll(".v-date-picker-table--month button").forEach((button) => {
+        button.title = button.disabled ? "This month is unavailable" : `Show dates in ${button.textContent.trim()}`
+      })
+      picker.querySelectorAll(".v-date-picker-years li").forEach((year) => {
+        year.title = `Choose ${year.textContent.trim()}`
+      })
+    },
+
     /** Start drag */
     mousedown(date) {
       this.dragging = true
@@ -131,6 +153,14 @@ export default {
 
   mounted() {
     this.datePickerEl = this.$refs.datePicker.$el
+    this.setControlTitles()
+    this._controlTitleObserver = new MutationObserver(this.setControlTitles)
+    this._controlTitleObserver.observe(this.datePickerEl, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "disabled", "aria-label"],
+    })
     this.datePickerEl.addEventListener("mouseup", this.mouseup)
     this.datePickerEl.addEventListener("touchmove", this.touchmove)
     this.datePickerEl.addEventListener("touchend", this.mouseup, {
@@ -139,6 +169,7 @@ export default {
   },
 
   beforeDestroy() {
+    this._controlTitleObserver.disconnect()
     this.datePickerEl.removeEventListener("mouseup", this.mouseup)
     this.datePickerEl.removeEventListener("touchmove", this.touchmove)
     this.datePickerEl.removeEventListener("touchend", this.mouseup)

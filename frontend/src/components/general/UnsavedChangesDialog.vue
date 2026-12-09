@@ -13,10 +13,10 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer />
-        <v-btn text @click="$emit('input', false)" class="tw-text-green"
+        <v-btn title="Stay on this page and keep editing" text @click="$emit('input', false)" class="tw-text-green"
           >Cancel</v-btn
         >
-        <v-btn text @click="$emit('leave')">Leave page</v-btn>
+        <v-btn title="Leave this page without saving your changes" text @click="$emit('leave')">Leave page</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

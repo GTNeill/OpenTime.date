@@ -17,7 +17,7 @@
         The page you’re looking for doesn’t exist or an error occurred.
       </div>
     </div>
-    <v-btn href="/home" color="primary">Back to home</v-btn>
+    <v-btn title="Return to the OpenTime.date home page" href="/home" color="primary">Back to home</v-btn>
   </div>
 </template>
 

@@ -5,6 +5,8 @@
         <span class="tw-text-xl tw-font-medium">Upgrade Required</span>
         <v-spacer />
         <v-btn
+          title="Close the teams dialog"
+          aria-label="Close the teams dialog"
           absolute
           @click="dialog = false"
           icon
@@ -19,8 +21,8 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn text @click="dialog = false">Close</v-btn>
-        <v-btn color="primary" @click="bookCall">Book a call</v-btn>
+        <v-btn title="Close the teams dialog" text @click="dialog = false">Close</v-btn>
+        <v-btn title="Open the booking page to schedule a call" color="primary" @click="bookCall">Book a call</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

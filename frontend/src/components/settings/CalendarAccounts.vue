@@ -4,6 +4,7 @@
     class="tw-flex tw-flex-col tw-rounded-lg tw-bg-white tw-text-black tw-transition-all"
   >
     <v-btn
+      title="Show or hide your connected calendars"
       v-if="toggleState"
       class="-tw-ml-2 tw-w-[calc(100%+1rem)] tw-justify-between tw-px-2"
       block
@@ -52,6 +53,7 @@
             <template v-slot:activator="{ on, attrs }">
               <div>
                 <v-btn
+                  title="Choose a provider to connect another calendar"
                   text
                   color="primary"
                   :class="
@@ -88,8 +90,8 @@
         >
         <v-card-actions>
           <v-spacer />
-          <v-btn text @click="removeDialog = false">Cancel</v-btn>
-          <v-btn text color="error" @click="removeAccount">Remove</v-btn>
+          <v-btn title="Keep the calendar connected" text @click="removeDialog = false">Cancel</v-btn>
+          <v-btn title="Disconnect this calendar from OpenTime.date" text color="error" @click="removeAccount">Remove</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

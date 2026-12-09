@@ -18,10 +18,10 @@
       </div>
       <v-spacer />
       <template v-if="dialog">
-        <v-btn v-if="showHelp" icon @click="helpDialog = true">
+        <v-btn title="Read help for creating a group" aria-label="Read help for creating a group" v-if="showHelp" icon @click="helpDialog = true">
           <v-icon>mdi-information-outline</v-icon>
         </v-btn>
-        <v-btn v-else @click="$emit('input', false)" icon>
+        <v-btn title="Close the group form" aria-label="Close the group form" v-else @click="$emit('input', false)" icon>
           <v-icon>mdi-close</v-icon>
         </v-btn>
         <HelpDialog v-model="helpDialog">
@@ -87,14 +87,14 @@
               solo
               color="primary"
             >
-              <v-btn depressed v-show="!startOnMonday"> Sun </v-btn>
-              <v-btn depressed> Mon </v-btn>
-              <v-btn depressed> Tue </v-btn>
-              <v-btn depressed> Wed </v-btn>
-              <v-btn depressed> Thu </v-btn>
-              <v-btn depressed> Fri </v-btn>
-              <v-btn depressed> Sat </v-btn>
-              <v-btn depressed v-show="startOnMonday"> Sun </v-btn>
+              <v-btn title="Include or exclude Sunday" depressed v-show="!startOnMonday"> Sun </v-btn>
+              <v-btn title="Include or exclude Monday" depressed> Mon </v-btn>
+              <v-btn title="Include or exclude Tuesday" depressed> Tue </v-btn>
+              <v-btn title="Include or exclude Wednesday" depressed> Wed </v-btn>
+              <v-btn title="Include or exclude Thursday" depressed> Thu </v-btn>
+              <v-btn title="Include or exclude Friday" depressed> Fri </v-btn>
+              <v-btn title="Include or exclude Saturday" depressed> Sat </v-btn>
+              <v-btn title="Include or exclude Sunday" depressed v-show="startOnMonday"> Sun </v-btn>
             </v-btn-toggle>
           </v-input>
           <v-checkbox class="tw-mt-2" v-model="startOnMonday" hide-details>
@@ -121,6 +121,7 @@
 
         <div>
           <v-btn
+            :title="showAdvancedOptions ? 'Hide advanced group settings' : 'Show advanced group settings'"
             class="tw-justify-start tw-pl-0"
             block
             text
@@ -143,6 +144,7 @@
     <v-card-actions class="tw-relative tw-px-4 sm:tw-px-8">
       <div class="tw-relative tw-w-full">
         <v-btn
+          :title="edit ? 'Save the group changes' : 'Create the availability group'"
           :disabled="!formValid"
           block
           :loading="loading"

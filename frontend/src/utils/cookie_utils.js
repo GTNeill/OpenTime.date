@@ -1,65 +1,32 @@
-// Cookie consent utilities
 export const COOKIE_CONSENT_KEY = "cookieConsent"
+const CONSENT_VERSION = 2
 
 export function getCookieConsent() {
   try {
-    const consent = localStorage.getItem(COOKIE_CONSENT_KEY)
-    if (!consent) return null
-
-    return JSON.parse(consent)
-  } catch (error) {
-    console.error("Error parsing cookie consent:", error)
+    const consent = JSON.parse(localStorage.getItem(COOKIE_CONSENT_KEY))
+    // Older settings defaulted to allowed and did not control tracking.
+    // Require a fresh choice rather than treating those settings as opt-in.
+    if (consent?.version !== CONSENT_VERSION) return null
+    return consent
+  } catch {
     return null
   }
 }
 
 export function setCookieConsent(preferences) {
-  const consentData = {
+  const consent = {
+    version: CONSENT_VERSION,
     timestamp: new Date().toISOString(),
-    preferences: {
-      necessary: true, // Always true
-      analytics: Boolean(preferences.analytics),
-      advertising: Boolean(preferences.advertising),
-    },
+    preferences: { necessary: true, analytics: preferences.analytics === true },
   }
-
-  localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(consentData))
-  return consentData
+  try {
+    localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(consent))
+    return consent
+  } catch {
+    return null
+  }
 }
 
 export function hasAnalyticsConsent() {
-  const consent = getCookieConsent()
-  return consent?.preferences?.analytics === true
+  return getCookieConsent()?.preferences?.analytics === true
 }
-
-export function hasAdvertisingConsent() {
-  const consent = getCookieConsent()
-  return consent?.preferences?.advertising === true
-}
-
-export function hasGivenConsent() {
-  return getCookieConsent() !== null
-}
-
-// Initialize Google Tag Manager consent
-export function initializeGTMConsent() {
-  if (!window.dataLayer) {
-    window.dataLayer = []
-  }
-
-  const consent = getCookieConsent()
-  if (consent) {
-    window.dataLayer.push({
-      event: "consent_default",
-      analytics_consent: consent.preferences.analytics ? "granted" : "denied",
-      ad_consent: consent.preferences.advertising ? "granted" : "denied",
-    })
-  } else {
-    window.dataLayer.push({
-      event: "consent_default",
-      analytics_consent: "granted",
-      ad_consent: "granted",
-    })
-  }
-}
-

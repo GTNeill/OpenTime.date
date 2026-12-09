@@ -11,14 +11,14 @@
           <v-spacer />
 
           <LandingPageHeader>
-            <v-btn text href="#how-it-works" @click="trackHowItWorksClick">
+            <v-btn title="Jump to the three steps for using OpenTime.date" text href="#how-it-works" @click="trackHowItWorksClick">
               How it works
             </v-btn>
-            <v-btn text :to="{ name: 'about' }">About</v-btn>
+            <v-btn title="Learn about OpenTime.date and the original Timeful project" text :to="{ name: 'about' }">About</v-btn>
             <div v-if="authUser" class="tw-ml-2">
               <AuthUserMenu />
             </div>
-            <v-btn v-else text :to="{ name: 'sign-in' }">Sign in</v-btn>
+            <v-btn title="Open the sign-in page" v-else text :to="{ name: 'sign-in' }">Sign in</v-btn>
           </LandingPageHeader>
         </div>
       </div>
@@ -32,6 +32,7 @@
           >
             Powered by open-source Timeful
             <github-button
+              title="Star the upstream project on GitHub"
               v-once
               class="-tw-mb-1 tw-ml-2"
               href="https://github.com/schej-it/timeful.app"
@@ -76,6 +77,7 @@
 
         <div class="tw-mb-6 tw-space-y-2">
           <v-btn
+            :title="authUser ? 'Open your dashboard' : 'Set up a new availability poll'"
             class="tw-block tw-self-center tw-rounded-lg tw-bg-green tw-px-10 tw-text-base sm:tw-px-10 lg:tw-px-12"
             dark
             @click="authUser ? openDashboard() : (newDialog = true)"
@@ -418,11 +420,6 @@ export default {
     },
     _emailSignIn(user) {
       this.setAuthUser(user)
-      this.$posthog?.identify(user._id, {
-        email: user.email,
-        firstName: user.firstName,
-        lastName: user.lastName,
-      })
       this.$router.replace({ name: "home" })
     },
     signIn() {

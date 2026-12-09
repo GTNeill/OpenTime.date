@@ -10,7 +10,7 @@
       <v-card-text><slot></slot></v-card-text>
       <v-card-actions>
         <v-spacer />
-        <v-btn text @click="$emit('input', false)">Ok</v-btn>
+        <v-btn title="Close these instructions" text @click="$emit('input', false)">Ok</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

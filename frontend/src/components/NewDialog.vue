@@ -15,6 +15,7 @@
       <div v-if="!_noTabs" class="tw-flex tw-rounded sm:-tw-mt-4 sm:tw-px-8">
         <div class="tw-pt-4">
           <v-btn
+            :title="`Switch to ${t.title}`"
             v-for="t in tabs"
             :key="t.type"
             :tab-value="t.type"
@@ -30,6 +31,8 @@
         </div>
         <v-spacer />
         <v-btn
+          title="Close the creation dialog"
+          aria-label="Close the creation dialog"
           absolute
           @click="$emit('input', false)"
           icon

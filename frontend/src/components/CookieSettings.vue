@@ -1,152 +1,94 @@
 <template>
-  <div class="mx-auto tw-w-full md:tw-w-2/3 lg:tw-w-1/2 tw-px-5 tw-pt-10">
-    <h2 class="tw-mb-2.5 tw-text-xl tw-font-semibold">Cookie Preferences</h2>
-    <div class="tw-mb-5 tw-flex tw-flex-col tw-gap-6">
-      <div class="tw-rounded-lg tw-border tw-bg-white tw-p-5">
-        <v-checkbox v-model="preferences.necessary" disabled>
-          <template v-slot:label>
-            <div>
-              <strong class="tw-text-gray-800 tw-text-base tw-font-semibold">
-                Necessary Cookies
-              </strong>
-            </div>
-          </template>
-        </v-checkbox>
-        <div
-          class="tw-text-gray-600 tw-mt-4 tw-pl-0 tw-text-sm tw-leading-relaxed md:tw-mt-0 md:tw-pl-8"
-        >
-          <p>
-            These cookies are essential for the website to function properly.
-            They enable basic features like page navigation, user
-            authentication, and form submissions.
-          </p>
-        </div>
-      </div>
+  <section class="cookie-settings" aria-labelledby="cookie-heading">
+    <h1 id="cookie-heading">Cookie Preferences</h1>
+    <p>Choose whether this browser sends optional usage analytics.</p>
 
-      <div class="tw-rounded-lg tw-border tw-bg-white tw-p-5">
-        <v-checkbox v-model="preferences.analytics">
-          <template v-slot:label>
-            <div>
-              <strong class="tw-text-gray-800 tw-text-base tw-font-semibold">
-                Analytics Cookies
-              </strong>
-            </div>
-          </template>
-        </v-checkbox>
-        <div
-          class="tw-text-gray-600 tw-mt-4 tw-pl-0 tw-text-sm tw-leading-relaxed md:tw-mt-0 md:tw-pl-8"
-        >
-          <p>
-            <strong>Services used:</strong> PostHog Analytics, Google Analytics
-            (via Google Tag Manager)
-          </p>
-          <p>
-            These cookies help us understand how visitors interact with our
-            website by collecting and reporting information anonymously. This
-            helps us improve our website's performance and user experience.
-          </p>
-        </div>
-      </div>
+    <div class="cookie-option">
+      <h2>Essential storage <span>Always on</span></h2>
+      <p>
+        A session cookie keeps you signed in. Browser storage remembers settings
+        such as your theme and your analytics choice.
+      </p>
+    </div>
 
-      <div class="tw-rounded-lg tw-border tw-bg-white tw-p-5">
-        <div>
-          <v-checkbox v-model="preferences.advertising">
-            <template v-slot:label>
-              <div>
-                <strong class="tw-text-gray-800 tw-text-base tw-font-semibold">
-                  Advertising Cookies
-                </strong>
-              </div>
-            </template>
-          </v-checkbox>
-        </div>
-        <div
-          class="tw-text-gray-600 tw-mt-4 tw-pl-0 tw-text-sm tw-leading-relaxed md:tw-mt-0 md:tw-pl-8"
-        >
-          <p><strong>Services used:</strong> Google AdSense</p>
-          <p>
-            These cookies are used to make advertising messages more relevant to
-            you. They may be set by our advertising partners through our site to
-            build a profile of your interests and show you relevant ads on other
-            sites.
-          </p>
-        </div>
-      </div>
+    <div class="cookie-option">
+      <h2>Optional usage analytics</h2>
+      <p id="analytics-description">
+        When enabled and configured, PostHog counts page views and feature use.
+        Analytics are off until you allow them. This choice is saved only in
+        this browser.
+      </p>
+      <v-checkbox
+        id="allow-analytics"
+        v-model="analytics"
+        aria-describedby="analytics-description"
+        label="Allow optional analytics"
+        class="tw-mt-2"
+        hide-details
+      />
     </div>
 
     <div class="tw-flex tw-flex-wrap tw-gap-2">
-      <button
-        @click="savePreferences"
-        class="tw-rounded-md tw-bg-blue tw-px-4 tw-py-2 tw-text-sm tw-font-medium tw-text-white hover:tw-bg-light-blue"
-      >
-        Save Preferences
-      </button>
-      <button
-        @click="acceptAll"
-        class="tw-rounded-md tw-bg-green tw-px-4 tw-py-2 tw-text-sm tw-font-medium tw-text-white hover:tw-bg-dark-green"
-      >
-        Accept All
-      </button>
-      <button
-        @click="rejectAll"
-        class="tw-rounded-md tw-px-4 tw-py-2 tw-text-sm tw-font-medium tw-text-white tw-bg-very-dark-gray"
-      >
-        Reject All (except necessary)
-      </button>
+      <v-btn title="Save the analytics choice shown above" color="primary" @click="save(analytics)">
+        Save preferences
+      </v-btn>
+      <v-btn title="Turn off optional analytics in this browser" outlined @click="save(false)">
+        Reject optional analytics
+      </v-btn>
     </div>
-  </div>
+    <p v-if="saveError" role="alert" class="tw-mt-4">
+      Your browser blocked saving this choice. Check your browser’s storage settings and try again.
+    </p>
+    <p class="tw-mt-6">
+      Read the <router-link :to="{ name: 'privacy-policy' }">Privacy Policy</router-link> for more details.
+    </p>
+  </section>
 </template>
 
 <script>
-import { getCookieConsent, setCookieConsent } from "@/utils/cookie_utils"
+import { hasAnalyticsConsent, setCookieConsent } from "@/utils/cookie_utils"
 
 export default {
   name: "CookieSettings",
   data() {
-    return {
-      preferences: {
-        necessary: true,
-        analytics: true,
-        advertising: true,
-      },
-    }
-  },
-  mounted() {
-    this.loadCurrentSettings()
+    return { analytics: hasAnalyticsConsent(), saveError: false }
   },
   methods: {
-    loadCurrentSettings() {
-      const consent = getCookieConsent()
-      if (consent) {
-        this.preferences = { ...consent.preferences }
-      }
-    },
-
-    savePreferences() {
-      this.saveConsent()
-    },
-
-    acceptAll() {
-      this.preferences = {
-        necessary: true,
-        analytics: true,
-        advertising: true,
-      }
-      this.saveConsent()
-    },
-
-    rejectAll() {
-      this.preferences = {
-        necessary: true,
-        analytics: false,
-        advertising: false,
-      }
-      this.saveConsent()
-    },
-    saveConsent() {
-      setCookieConsent(this.preferences)
-      window.location.reload()
+    save(analytics) {
+      this.saveError = !setCookieConsent({ analytics })
+      if (!this.saveError) window.location.reload()
     },
   },
 }
 </script>
+
+<style scoped>
+.cookie-settings {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 96px) 20px 56px;
+}
+.cookie-settings h1,
+.cookie-settings h2 {
+  color: var(--opentime-ink);
+}
+.cookie-settings h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.cookie-settings p { color: var(--opentime-muted); line-height: 1.65; }
+.cookie-settings a { color: var(--opentime-accent); text-decoration: underline; }
+.cookie-option {
+  border: 1px solid var(--opentime-border);
+  background: var(--opentime-surface);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.cookie-option h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+.cookie-option h2 span { margin-left: 8px; font-size: 0.8rem; color: var(--opentime-accent); }
+.cookie-option p { margin-bottom: 0; }
+</style>

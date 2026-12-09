@@ -5,6 +5,8 @@
         <span class="tw-text-xl tw-font-medium">Import Timeful Event</span>
         <v-spacer />
         <v-btn
+          title="Close without importing the event"
+          aria-label="Close without importing the event"
           absolute
           @click="dialog = false"
           icon
@@ -31,8 +33,9 @@
       </v-card-text>
       <v-card-actions>
         <v-spacer />
-        <v-btn text @click="dialog = false" :disabled="loading">Cancel</v-btn>
+        <v-btn title="Close without importing the event" text @click="dialog = false" :disabled="loading">Cancel</v-btn>
         <v-btn
+          title="Import an event from the Timeful link"
           color="primary"
           :loading="loading"
           :disabled="!url.trim() || loading"

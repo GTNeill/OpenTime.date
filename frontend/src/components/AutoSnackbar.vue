@@ -3,7 +3,7 @@
     <span class="tw-mr-2 tw-text-sm">{{ text }}</span>
 
     <template v-slot:action="{ attrs }">
-      <v-btn v-bind="attrs" icon @click="show = false">
+      <v-btn title="Dismiss this notification" aria-label="Dismiss this notification" v-bind="attrs" icon @click="show = false">
         <v-icon>mdi-close</v-icon>
       </v-btn>
     </template>

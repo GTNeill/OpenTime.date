@@ -13,6 +13,7 @@
     Enjoying Timeful? Help us reach more people by upvoting our Reddit post and
     leaving a comment with your thoughts :)
     <v-btn
+      title="Open Reddit to upvote the post"
       :href="redditUrl"
       target="_blank"
       small
@@ -23,7 +24,7 @@
       <v-icon small class="-tw-mr-px -tw-mt-px">mdi-arrow-up-bold</v-icon>
     </v-btn>
     <template v-slot:action="{ attrs }">
-      <v-btn v-bind="attrs" icon @click="dismiss" class="-tw-ml-2 tw-mr-2">
+      <v-btn title="Dismiss the Reddit notice" aria-label="Dismiss the Reddit notice" v-bind="attrs" icon @click="dismiss" class="-tw-ml-2 tw-mr-2">
         <v-icon>mdi-close</v-icon>
       </v-btn>
     </template>

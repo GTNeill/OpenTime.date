@@ -5,6 +5,7 @@
         Dashboard
       </div>
       <v-btn
+        title="Open the new-folder form"
         text
         @click="openCreateFolderDialog"
         class="tw-text-very-dark-gray"
@@ -21,7 +22,7 @@
         class="tw-group tw-mb-2"
       >
         <div class="tw-flex tw-items-center">
-          <v-btn icon small @click="toggleFolder(folder.id)">
+          <v-btn :title="folderOpenState[folder.id] ? 'Collapse this folder' : 'Expand this folder'" :aria-label="folderOpenState[folder.id] ? 'Collapse this folder' : 'Expand this folder'" icon small @click="toggleFolder(folder.id)">
             <v-icon>{{
               folderOpenState[folder.id] ? "mdi-menu-down" : "mdi-menu-right"
             }}</v-icon>
@@ -44,15 +45,15 @@
           >
             <v-menu offset-y>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn icon small v-bind="attrs" v-on="on" @click.stop.prevent>
+                <v-btn title="Open folder actions" aria-label="Open folder actions" icon small v-bind="attrs" v-on="on" @click.stop.prevent>
                   <v-icon small>mdi-dots-horizontal</v-icon>
                 </v-btn>
               </template>
               <v-list dense class="tw-py-1">
-                <v-list-item @click.stop.prevent="openEditFolderDialog(folder)">
+                <v-list-item title="Change this folder’s name or color" @click.stop.prevent="openEditFolderDialog(folder)">
                   <v-list-item-title>Edit</v-list-item-title>
                 </v-list-item>
-                <v-list-item @click.stop.prevent="openDeleteDialog(folder)">
+                <v-list-item title="Delete this folder" @click.stop.prevent="openDeleteDialog(folder)">
                   <v-list-item-title class="tw-text-red"
                     >Delete</v-list-item-title
                   >
@@ -60,6 +61,8 @@
               </v-list>
             </v-menu>
             <v-btn
+              title="Create an event inside this folder"
+              aria-label="Create an event inside this folder"
               icon
               small
               @click.stop.prevent="createEventInFolder(folder.id)"
@@ -141,8 +144,8 @@
         >
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text @click="deleteDialog = false">Cancel</v-btn>
-          <v-btn color="red darken-1" text @click="confirmDelete">Delete</v-btn>
+          <v-btn title="Keep this folder" text @click="deleteDialog = false">Cancel</v-btn>
+          <v-btn title="Delete this folder using the selected option" color="red darken-1" text @click="confirmDelete">Delete</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -177,8 +180,8 @@
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn text @click="closeFolderDialog">Cancel</v-btn>
-          <v-btn color="primary" text @click="confirmFolderDialog">{{
+          <v-btn title="Close the folder form without saving" text @click="closeFolderDialog">Cancel</v-btn>
+          <v-btn :title="`${folderDialogConfirmText} this folder`" color="primary" text @click="confirmFolderDialog">{{
             folderDialogConfirmText
           }}</v-btn>
         </v-card-actions>

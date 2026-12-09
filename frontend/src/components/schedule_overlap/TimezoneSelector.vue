@@ -20,7 +20,7 @@
       return-object
     >
       <template v-slot:item="{ item, on, attrs }">
-        <v-list-item v-bind="attrs" v-on="on">
+        <v-list-item title="Change the calendar time zone" v-bind="attrs" v-on="on">
           <v-list-item-content>
             <v-list-item-title>
               {{ item.gmtString }} {{ item.label }}
@@ -34,7 +34,7 @@
         </div>
       </template>
     </v-select>
-    <v-btn v-if="timezoneModified" @click="resetTimezone" icon color="primary"
+    <v-btn title="Reset the displayed time zone to your device’s time zone" aria-label="Reset the displayed time zone to your device’s time zone" v-if="timezoneModified" @click="resetTimezone" icon color="primary"
       ><v-icon>mdi-refresh</v-icon></v-btn
     >
   </div>

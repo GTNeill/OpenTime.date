@@ -98,8 +98,9 @@
           </v-card-text>
           <v-card-actions>
             <v-spacer />
-            <v-btn text @click="pagesNotVisitedDialog = false">Cancel</v-btn>
+            <v-btn title="Return to the poll to review the remaining dates" text @click="pagesNotVisitedDialog = false">Cancel</v-btn>
             <v-btn
+              title="Save your changes without viewing the remaining dates"
               depressed
               color="error"
               class="tw-text-white"
@@ -169,6 +170,7 @@
                   </div>
                   <template v-if="canEdit">
                     <v-btn
+                      :title="isGroup ? 'Change the group details' : 'Change the event details'"
                       id="edit-event-btn"
                       @click="editEvent"
                       class="tw-px-2 tw-text-sm tw-text-green"
@@ -183,6 +185,8 @@
               <div class="tw-flex tw-flex-row tw-items-center tw-gap-2.5">
                 <div v-if="isGroup">
                   <v-btn
+                    title="Jump to the current week"
+                    aria-label="Jump to the current week"
                     v-if="
                       event.startOnMonday ? weekOffset != 1 : weekOffset != 0
                     "
@@ -195,6 +199,8 @@
                     <span v-if="!isPhone">Today</span>
                   </v-btn>
                   <v-btn
+                    title="Reload the connected calendar data"
+                    aria-label="Reload the connected calendar data"
                     :icon="isPhone"
                     :outlined="!isPhone"
                     class="tw-text-green"
@@ -208,6 +214,8 @@
                 </div>
                 <div v-else>
                   <v-btn
+                    title="Copy the shareable event link"
+                    aria-label="Copy the shareable event link"
                     :icon="isPhone"
                     :outlined="!isPhone"
                     class="tw-text-green"
@@ -228,6 +236,7 @@
                 >
                   <template v-if="!isEditing">
                     <v-btn
+                      title="Edit this guest’s availability"
                       v-if="!isGroup && !authUser && selectedGuestRespondent"
                       min-width="10.25rem"
                       class="tw-bg-green tw-text-white tw-transition-opacity"
@@ -241,6 +250,7 @@
                       }}
                     </v-btn>
                     <v-btn
+                      :title="actionButtonText + ' on the calendar grid'"
                       v-else
                       width="10.25rem"
                       class="tw-text-white tw-transition-opacity"
@@ -254,6 +264,7 @@
                   </template>
                   <template v-else>
                     <v-btn
+                      title="Discard unsaved availability edits"
                       class="tw-mr-1 tw-w-20 tw-text-red"
                       @click="cancelEditing"
                       outlined
@@ -261,6 +272,7 @@
                       Cancel
                     </v-btn>
                     <v-btn
+                      title="Save your changes to the poll"
                       class="tw-w-20 tw-text-white"
                       :class="'tw-bg-green'"
                       @click="() => saveChanges()"
@@ -307,6 +319,7 @@
       <div v-if="isPhone" class="tw-flex tw-flex-col tw-items-center">
         <div class="tw-w-full tw-border-t tw-border-solid tw-border-gray"></div>
         <v-btn
+          title="Support OpenTime.date on Ko-fi"
           class="tw-h-16"
           block
           text
@@ -317,7 +330,7 @@
           Buy me a coffee
         </v-btn>
         <div class="tw-w-full tw-border-t tw-border-solid tw-border-gray"></div>
-        <v-btn class="tw-h-16" block text :to="{ name: 'privacy-policy' }">
+        <v-btn title="Read how OpenTime.date handles your information" class="tw-h-16" block text :to="{ name: 'privacy-policy' }">
           Privacy Policy
         </v-btn>
       </div>
@@ -347,6 +360,7 @@
         >
           <template v-if="!isEditing && !isScheduling">
             <v-btn
+              title="Start scheduling by picking a time on the grid"
               v-if="!event.daysOnly && numResponses > 0"
               text
               class="tw-text-white"
@@ -355,6 +369,7 @@
             >
             <v-spacer />
             <v-btn
+              title="Edit this guest’s availability"
               v-if="!isGroup && !authUser && selectedGuestRespondent"
               class="tw-bg-white tw-text-green tw-transition-opacity"
               :style="{ opacity: availabilityBtnOpacity }"
@@ -363,6 +378,7 @@
               {{ mobileGuestActionButtonText }}
             </v-btn>
             <v-btn
+              :title="mobileActionButtonText + ' on the calendar grid'"
               v-else
               class="tw-bg-white tw-text-green tw-transition-opacity"
               :disabled="loading && !userHasResponded"
@@ -373,11 +389,12 @@
             </v-btn>
           </template>
           <template v-else-if="isEditing">
-            <v-btn text class="tw-text-white" @click="cancelEditing">
+            <v-btn title="Discard unsaved availability edits" text class="tw-text-white" @click="cancelEditing">
               Cancel
             </v-btn>
             <v-spacer />
             <v-btn
+              title="Save your changes to the poll"
               class="tw-bg-white tw-text-green"
               @click="() => saveChanges()"
             >
@@ -385,11 +402,12 @@
             </v-btn>
           </template>
           <template v-else-if="isScheduling">
-            <v-btn text class="tw-text-white" @click="cancelScheduleEvent">
+            <v-btn title="Exit scheduling without creating an invitation" text class="tw-text-white" @click="cancelScheduleEvent">
               Cancel
             </v-btn>
             <v-spacer />
             <v-btn
+              title="Confirm the selected meeting time and open the calendar invitation"
               :disabled="!allowScheduleEvent"
               class="tw-bg-white tw-text-blue"
               @click="confirmScheduleEvent"

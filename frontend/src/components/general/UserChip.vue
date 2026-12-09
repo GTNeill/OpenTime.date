@@ -16,6 +16,7 @@
     {{ user.email }}
 
     <v-icon
+      title="Remove this email address" aria-label="Remove this email address"
       v-if="removable"
       small
       @click="() => removeEmail(user.email)"
