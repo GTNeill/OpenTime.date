@@ -57,7 +57,7 @@
         <v-btn
           v-if="!isPhone"
           text
-          href="https://ko-fi.com/opentime"
+          href="https://ko-fi.com/georgeneill"
           rel="noopener noreferrer"
           target="_blank"
         >

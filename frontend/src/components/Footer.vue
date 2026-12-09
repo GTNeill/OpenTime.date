@@ -33,7 +33,7 @@
           depressed
           small
           class="opentime-footer__coffee"
-          href="https://ko-fi.com/opentime"
+          href="https://ko-fi.com/georgeneill"
           target="_blank"
           rel="noopener noreferrer"
         >

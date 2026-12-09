@@ -325,7 +325,7 @@
             class="tw-h-16"
             block
             text
-            href="https://ko-fi.com/opentime"
+            href="https://ko-fi.com/georgeneill"
             rel="noopener noreferrer"
             target="_blank"
           >

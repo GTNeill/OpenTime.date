@@ -40,7 +40,7 @@
       <h2 id="support-heading">Support this instance</h2>
       <p>
         <a
-          href="https://ko-fi.com/opentime"
+          href="https://ko-fi.com/georgeneill"
           target="_blank"
           rel="noopener noreferrer"
           >Buy me a coffee on Ko-fi</a

@@ -1,17 +1,19 @@
 <template>
   <div class="tw-bg-light-gray">
     <div
-      class="tw-relative tw-m-auto tw-mb-12 tw-flex tw-max-w-6xl tw-flex-col tw-px-4 sm:tw-mb-20"
+      class="tw-relative tw-m-auto tw-mb-6 tw-flex tw-max-w-6xl tw-flex-col tw-px-4 sm:tw-mb-8"
     >
       <!-- Header -->
-      <div class="tw-mb-16 sm:tw-mb-28">
+      <div class="tw-mb-8 sm:tw-mb-12">
         <div class="tw-flex tw-items-center tw-pt-5">
           <router-link :to="{ name: 'landing' }"><Logo /></router-link>
 
           <v-spacer />
 
           <LandingPageHeader>
-            <v-btn text @click="openHowItWorksDialog">How it works</v-btn>
+            <v-btn text href="#how-it-works" @click="trackHowItWorksClick">
+              How it works
+            </v-btn>
             <v-btn text :to="{ name: 'about' }">About</v-btn>
             <div v-if="authUser" class="tw-ml-2">
               <AuthUserMenu />
@@ -72,7 +74,7 @@
           </div>
         </div>
 
-        <div class="tw-mb-12 tw-space-y-2">
+        <div class="tw-mb-6 tw-space-y-2">
           <v-btn
             class="tw-block tw-self-center tw-rounded-lg tw-bg-green tw-px-10 tw-text-base sm:tw-px-10 lg:tw-px-12"
             dark
@@ -92,54 +94,34 @@
         <div class="tw-relative tw-w-full">
           <!-- Green background -->
           <div
-            class="tw-absolute -tw-bottom-12 tw-left-1/2 tw-h-[85%] tw-w-screen -tw-translate-x-1/2 tw-bg-green sm:-tw-bottom-20"
+            class="tw-absolute -tw-bottom-6 tw-left-1/2 tw-h-[55%] tw-w-screen -tw-translate-x-1/2 tw-bg-green sm:-tw-bottom-8"
           ></div>
 
-          <!-- Hero video -->
-          <div
-            class="tw-relative tw-z-20 tw-w-full tw-rounded-lg tw-border tw-border-light-gray-stroke tw-bg-white tw-shadow-xl sm:tw-rounded-xl md:tw-mx-auto md:tw-w-fit"
-          >
-            <div
-              class="tw-relative tw-mx-4 tw-aspect-square md:tw-size-[700px] lg:tw-size-[800px]"
-            >
-              <v-img
-                class="tw-absolute tw-left-0 tw-top-0 tw-z-20 tw-size-full tw-transition-opacity tw-duration-300"
-                :class="{ 'tw-opacity-0': isVideoPlaying }"
-                src="@/assets/img/hero.jpg"
-                transition="fade-transition"
-                contain
-              />
-              <vue-vimeo-player
-                video-url="https://player.vimeo.com/video/1083205305?h=d58bef862a"
-                :player-width="800"
-                :player-height="800"
-                :options="{
-                  muted: true,
-                  playsinline: true,
-                  responsive: true,
-                }"
-                :controls="false"
-                :autoplay="true"
-                :loop="true"
-                @play="onPlay"
-              />
-            </div>
-          </div>
+          <img
+            class="tw-relative tw-mx-auto tw-block tw-h-auto tw-w-full tw-max-w-[18rem] tw-rounded-lg tw-border tw-border-light-gray-stroke tw-shadow-lg sm:tw-max-w-sm"
+            src="@/assets/img/hero.jpg"
+            alt="Example meeting poll showing where attendees' availability overlaps"
+            width="1024"
+            height="1024"
+          />
         </div>
       </div>
     </div>
 
     <!-- How it works -->
-    <div
+    <section
       id="how-it-works"
-      class="tw-grid tw-place-content-center tw-px-4 tw-pt-12"
+      aria-labelledby="how-it-works-heading"
+      tabindex="-1"
+      class="tw-grid tw-place-content-center tw-px-4 tw-py-6 sm:tw-py-8"
     >
-      <div class="tw-mx-auto tw-flex tw-flex-col tw-gap-4">
-        <div
-          class="tw-mb-4 tw-text-center tw-text-2xl tw-font-medium sm:tw-text-3xl lg:tw-text-4xl"
+      <div class="tw-mx-auto tw-flex tw-flex-col tw-gap-3">
+        <h2
+          id="how-it-works-heading"
+          class="tw-mb-1 tw-text-center tw-text-2xl tw-font-medium sm:tw-text-3xl"
         >
           How it works
-        </div>
+        </h2>
         <div
           v-for="(step, i) in howItWorksSteps"
           :key="i"
@@ -151,39 +133,7 @@
           </div>
         </div>
       </div>
-      <div
-        class="tw-mb-6 tw-mt-10 tw-text-center tw-text-3xl tw-font-medium md:tw-mb-12 md:tw-mt-20 md:tw-text-6xl"
-      >
-        It's that simple.
-      </div>
-      <v-img
-        alt="schej character"
-        src="@/assets/schej_character.png"
-        :height="isPhone ? 200 : 300"
-        transition="fade-transition"
-        contain
-        class="-tw-mb-12"
-      />
-    </div>
-
-    <!-- Video -->
-    <div
-      class="tw-flex tw-justify-center tw-bg-green tw-px-4 tw-pb-12 tw-pt-24 md:tw-pb-16"
-    >
-      <div
-        class="tw-h-[300px] tw-max-w-3xl tw-flex-1 sm:tw-h-[400px] md:tw-h-[450px]"
-      >
-        <iframe
-          class="tw-h-full tw-w-full"
-          src="https://www.youtube.com/embed/vFkBC8BrkOk?si=pF64JAIyDhom_1do"
-          title="Timeful demo from the upstream project"
-          frameborder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen
-        ></iframe>
-      </div>
-    </div>
+    </section>
 
     <!-- Reddit Testimonials -->
     <div class="tw-flex tw-justify-center tw-bg-light-gray tw-py-12">
@@ -262,12 +212,6 @@
 
     <!-- New event dialog -->
     <NewDialog v-model="newDialog" no-tabs @signIn="signIn" />
-
-    <!-- Add the dialog component -->
-    <HowItWorksDialog
-      v-if="showHowItWorksDialog"
-      v-model="showHowItWorksDialog"
-    />
   </div>
 </template>
 
@@ -287,7 +231,7 @@
 
 <script>
 import LandingPageCalendar from "@/components/landing/LandingPageCalendar.vue"
-import { isPhone, signInGoogle, signInOutlook } from "@/utils"
+import { signInGoogle, signInOutlook } from "@/utils"
 import FAQ from "@/components/FAQ.vue"
 import Header from "@/components/Header.vue"
 import NumberBullet from "@/components/NumberBullet.vue"
@@ -298,8 +242,6 @@ import Logo from "@/components/Logo.vue"
 import GithubButton from "vue-github-button"
 import SignInDialog from "@/components/SignInDialog.vue"
 import { calendarTypes } from "@/constants"
-import HowItWorksDialog from "@/components/HowItWorksDialog.vue"
-import { vueVimeoPlayer } from "vue-vimeo-player"
 import PronunciationMenu from "@/components/PronunciationMenu.vue"
 import { mapState, mapMutations } from "vuex"
 import AuthUserMenu from "@/components/AuthUserMenu.vue"
@@ -322,8 +264,6 @@ export default {
     GithubButton,
     Logo,
     SignInDialog,
-    HowItWorksDialog,
-    vueVimeoPlayer,
     PronunciationMenu,
     AuthUserMenu,
   },
@@ -439,15 +379,10 @@ export default {
     ],
     rive: null,
     showSchejy: false,
-    showHowItWorksDialog: false,
-    isVideoPlaying: false,
   }),
 
   computed: {
     ...mapState(["authUser"]),
-    isPhone() {
-      return isPhone(this.$vuetify)
-    },
   },
 
   methods: {
@@ -493,14 +428,8 @@ export default {
     signIn() {
       this.$router.push({ name: "sign-in" })
     },
-    openHowItWorksDialog() {
-      this.showHowItWorksDialog = true
-      this.$posthog.capture("how_it_works_clicked")
-    },
-    onPlay() {
-      setTimeout(() => {
-        this.isVideoPlaying = true
-      }, 1000)
+    trackHowItWorksClick() {
+      this.$posthog?.capture("how_it_works_clicked")
     },
     openDashboard() {
       this.$router.push({ name: "home" })
