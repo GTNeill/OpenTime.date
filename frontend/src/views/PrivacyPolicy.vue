@@ -136,9 +136,9 @@
     <section aria-labelledby="privacy-contact">
       <h2 id="privacy-contact">Privacy questions or requests</h2>
       <p>
-        Contact the <a href="https://github.com/GTNeill">OpenTime.date project maintainer</a>
-        to ask for a private way to make a privacy request. Do not post account
-        details, private poll links, or calendar credentials in public GitHub issues.
+        Email the <a href="mailto:George@gneill.net">OpenTime.date project maintainer</a>
+        at George@gneill.net. Do not send calendar credentials by email or post
+        account details or private poll links in public GitHub issues.
       </p>
     </section>
   </article>

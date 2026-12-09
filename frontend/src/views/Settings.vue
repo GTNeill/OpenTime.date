@@ -119,9 +119,9 @@
           <div class="tw-text-black">
             Email us at
             <a
-              href="mailto:contact@timeful.app"
+              href="mailto:George@gneill.net"
               class="tw-text-black tw-underline"
-              >contact@timeful.app</a
+              >George@gneill.net</a
             >
             with any questions!
           </div>

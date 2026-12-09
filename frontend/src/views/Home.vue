@@ -31,7 +31,7 @@
       </v-fade-transition>
 
       <div
-        class="tw-rounded-md tw-px-6 tw-py-4 sm:tw-mx-4 sm:tw-bg-[#f3f3f366]"
+        class="home-panel tw-rounded-md tw-py-4 sm:tw-mx-4"
         v-if="!loading || eventsNotEmpty"
       >
         <div
@@ -55,7 +55,10 @@
         </div>
       </div>
 
-      <div v-if="!loading || eventsNotEmpty" class="tw-flex tw-justify-center">
+      <div
+        v-if="(!loading || eventsNotEmpty) && !$vuetify.theme.dark"
+        class="tw-flex tw-justify-center"
+      >
         <div
           class="animate-boba tw-size-48 tw-bg-contain tw-bg-no-repeat sm:tw-size-48"
         ></div>
@@ -63,7 +66,7 @@
 
       <div class="tw-flex tw-flex-col tw-items-center tw-justify-between">
         <router-link
-          class="tw-text-xs tw-font-medium tw-text-gray"
+          class="home-privacy-link tw-text-xs tw-font-medium tw-text-gray"
           :to="{ name: 'privacy-policy' }"
         >
           Privacy Policy
@@ -185,6 +188,37 @@ export default {
 </script>
 
 <style>
+.home-panel {
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .home-panel {
+    background-color: #f3f3f366;
+  }
+}
+
+.opentime-dark .home-panel {
+  background-color: var(--opentime-wash);
+  background-color: color-mix(
+    in srgb,
+    var(--opentime-wash) 50%,
+    var(--opentime-surface)
+  );
+  box-shadow: inset 0 0 0 1px var(--opentime-border);
+}
+
+@media (max-width: 639px) {
+  .opentime-dark .home-panel {
+    margin-inline: 0.75rem;
+    padding-inline: 1rem;
+  }
+}
+
+.opentime-dark .home-privacy-link {
+  color: var(--opentime-muted) !important;
+}
+
 @keyframes boba {
   0% {
     background-image: url("@/assets/doodles/boba/0.jpg");

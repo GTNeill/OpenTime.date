@@ -1,5 +1,7 @@
 <template>
-  <div class="tw-rounded-md tw-px-6 tw-py-4 sm:tw-mx-4 sm:tw-bg-[#f3f3f366]">
+  <div
+    class="home-panel dashboard-panel tw-rounded-md tw-py-4 sm:tw-mx-4"
+  >
     <div class="tw-mb-3 tw-flex tw-items-center tw-justify-between">
       <div class="tw-text-xl tw-font-medium tw-text-dark-green sm:tw-text-2xl">
         Dashboard
@@ -29,9 +31,11 @@
           </v-btn>
           <v-chip
             v-if="folder.type === 'regular'"
-            :color="folder.color || '#D3D3D3'"
+            :color="$vuetify.theme.dark ? undefined : folder.color || '#D3D3D3'"
+            :style="{ '--dashboard-folder-color': folder.color || '#D3D3D3' }"
+            :class="{ 'tw-border-light-gray-stroke': !$vuetify.theme.dark }"
             small
-            class="tw-mr-2 tw-cursor-pointer tw-rounded tw-border tw-border-light-gray-stroke tw-px-2 tw-text-sm tw-font-medium"
+            class="dashboard-folder-chip tw-mr-2 tw-cursor-pointer tw-rounded tw-border tw-px-2 tw-text-sm tw-font-medium"
             @click="openEditFolderDialog(folder)"
           >
             {{ folder.name }}
@@ -489,6 +493,31 @@ export default {
 </script>
 
 <style>
+.opentime-dark .dashboard-panel .dashboard-folder-chip.v-chip {
+  color: var(--opentime-ink);
+  background-color: var(--opentime-surface);
+  background-color: color-mix(
+    in srgb,
+    var(--opentime-surface) 82%,
+    var(--dashboard-folder-color)
+  );
+  border-color: var(--opentime-border);
+  border-color: color-mix(
+    in srgb,
+    var(--opentime-border) 75%,
+    var(--dashboard-folder-color)
+  );
+}
+
+.opentime-dark .dashboard-panel .item > .container {
+  filter: none !important;
+  box-shadow: inset 0 0 0 1px var(--opentime-border);
+}
+
+.opentime-dark .dashboard-panel .item:is(:hover, :focus-visible) > .container {
+  box-shadow: inset 0 0 0 1px var(--opentime-muted);
+}
+
 .v-expansion-panel-header {
   padding: 16px 4px !important;
 }
