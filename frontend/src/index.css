@@ -23,6 +23,24 @@
   --poll-edit-unavailable: #42292e;
 }
 
+/* Dark individual calendars use opaque fills so the status and its legend
+   match on any surface. Unavailable also gets a non-color cue. */
+.opentime-dark [data-availability-profile="stoplight"] {
+  --availability-available: #528970;
+  --availability-available-ink: #080b0a;
+  --availability-if-needed: #ffe1a0;
+  --availability-if-needed-ink: #080b0a;
+  --availability-unavailable: #351923;
+  --availability-overlay-border: #f2cc76;
+}
+.opentime-dark .availability-status-unavailable {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    rgb(255 255 255 / 6%) 4px 6px
+  );
+}
+
 [data-availability-profile="grayscale"] {
   --availability-available: transparent;
   --availability-if-needed: #b3b3b3;
@@ -30,8 +48,11 @@
   --availability-overlay-border: #777;
 }
 .opentime-dark [data-availability-profile="grayscale"] {
-  --availability-if-needed: #606060;
-  --availability-unavailable: #050505;
+  --availability-available: #dedede;
+  --availability-available-ink: #080b0a;
+  --availability-if-needed: #747474;
+  --availability-if-needed-ink: #fff;
+  --availability-unavailable: #161616;
   --availability-overlay-border: #bdbdbd;
 }
 [data-availability-profile="blue"] {
@@ -41,8 +62,11 @@
   --availability-overlay-border: #4877ae;
 }
 .opentime-dark [data-availability-profile="blue"] {
-  --availability-if-needed: #365d90;
-  --availability-unavailable: #071832;
+  --availability-available: #c9e1ff;
+  --availability-available-ink: #080b0a;
+  --availability-if-needed: #4973a3;
+  --availability-if-needed-ink: #fff;
+  --availability-unavailable: #0c1627;
   --availability-overlay-border: #a1c4f0;
 }
 [data-availability-profile="green"] {
@@ -52,8 +76,11 @@
   --availability-overlay-border: #007f49;
 }
 .opentime-dark [data-availability-profile="green"] {
-  --availability-if-needed: #265e41;
-  --availability-unavailable: #07170e;
+  --availability-available: #c7efd7;
+  --availability-available-ink: #080b0a;
+  --availability-if-needed: #447b5e;
+  --availability-if-needed-ink: #fff;
+  --availability-unavailable: #091811;
   --availability-overlay-border: #79dca2;
 }
 

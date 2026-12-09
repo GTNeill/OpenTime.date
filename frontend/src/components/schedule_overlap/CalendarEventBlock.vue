@@ -137,7 +137,8 @@ export default {
 [data-availability-profile]:not([data-availability-profile="stoplight"]) .calendar-event-compact {
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55);
 }
-[data-availability-profile]:not([data-availability-profile="stoplight"]) .calendar-event-title span {
+[data-availability-profile]:not([data-availability-profile="stoplight"]) .calendar-event-title span,
+.opentime-dark .calendar-event-title span {
   background-color: var(--opentime-surface);
   border-radius: 2px;
   -webkit-box-decoration-break: clone;
@@ -150,6 +151,7 @@ export default {
 .opentime-dark .calendar-event-compact {
   background: rgba(15, 28, 54, 0.3);
   border-color: #8cbfff !important;
+  box-shadow: inset 0 0 0 1px #101a2b;
 }
 .opentime-dark .calendar-event-compact .calendar-event-title {
   color: #e2efff !important;

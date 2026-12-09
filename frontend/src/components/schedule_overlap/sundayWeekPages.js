@@ -1,11 +1,12 @@
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** Present each occupied Sunday–Saturday week without adding poll dates. */
-export function sundayWeekPages(days, daysPerPage, getLocalDate) {
+/** Present each occupied week without adding or reindexing actual poll dates. */
+export function sundayWeekPages(days, daysPerPage, getLocalDate, { workWeek = false } = {}) {
   const weeks = new Map()
   days.forEach((day, pollDayIndex) => {
     const local = getLocalDate(day.dateObject)
     const weekday = local.getUTCDay()
+    if (workWeek && (weekday === 0 || weekday === 6)) return
     const weekStart =
       Date.UTC(
         local.getUTCFullYear(),
@@ -19,7 +20,8 @@ export function sundayWeekPages(days, daysPerPage, getLocalDate) {
 
   const pages = []
   for (const [sunday, pollDays] of weeks) {
-    const week = Array.from({ length: 7 }, (_, weekday) => {
+    const week = Array.from({ length: workWeek ? 5 : 7 }, (_, index) => {
+      const weekday = workWeek ? index + 1 : index
       const day = pollDays.get(weekday)
       const localDate = new Date(sunday + weekday * DAY_MS)
       return { ...day, localDate, isConsecutive: true }

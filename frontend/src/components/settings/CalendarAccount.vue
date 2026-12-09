@@ -1,39 +1,43 @@
 <template>
   <div v-if="showAccount" class="tw-flex tw-flex-col">
     <div
-      class="tw-group tw-flex tw-h-10 tw-flex-row tw-items-center tw-justify-between tw-text-black"
+      class="tw-group tw-flex tw-min-h-10 tw-flex-row tw-items-center tw-justify-between tw-text-black"
     >
       <div
         :class="`tw-gap-${toggleState ? '0' : '2'}`"
         class="tw-flex tw-w-full tw-flex-row tw-items-center"
       >
-        <div v-if="toggleState" class="tw-flex tw-items-center">
-          <v-checkbox
-            v-model="account.enabled"
-            @change="(enabled) => toggleCalendarAccount(enabled)"
-            hide-details
-          />
-          <div
-            v-if="hasSubCalendars"
-            class="-tw-ml-2 tw-h-fit tw-w-fit tw-cursor-pointer"
-            @click="
-              () => {
-                showSubCalendars = !showSubCalendars
-              }
-            "
-          >
-            <!-- Make sure tailwind classes are compiled -->
-            <div class="tw-rotate-0 tw-rotate-90"></div>
-
-            <v-icon
-              :class="`tw-rotate-${showSubCalendars ? 90 : 0}`"
-              class="tw-text-dark-gray tw-transition-all"
-              >mdi-chevron-right</v-icon
-            >
-          </div>
-        </div>
+        <v-checkbox
+          v-if="toggleState"
+          v-model="account.enabled"
+          :aria-label="`Include account ${account.email}`"
+          :color="$vuetify.theme.dark ? '#79dca2' : undefined"
+          @change="(enabled) => toggleCalendarAccount(enabled)"
+          hide-details
+        />
         <UserAvatarContent v-else :size="24" :user="account" />
+        <button
+          v-if="toggleState && hasSubCalendars"
+          type="button"
+          class="calendar-disclosure"
+          :aria-expanded="String(showSubCalendars)"
+          :aria-controls="subCalendarListId"
+          @click="showSubCalendars = !showSubCalendars"
+        >
+          <v-icon
+            small
+            aria-hidden="true"
+            class="calendar-disclosure-icon"
+          >mdi-chevron-right</v-icon>
+          <span class="tw-min-w-0">
+            <span class="tw-block tw-break-words">{{ account.email }}</span>
+            <span class="calendar-disclosure-action">
+              {{ showSubCalendars ? "Hide calendar list" : "Choose calendars to include" }}
+            </span>
+          </span>
+        </button>
         <div
+          v-else
           :class="toggleState && !fillSpace ? 'tw-w-[180px]' : ''"
           class="tw-align-text-middle tw-inline-block tw-break-words tw-text-sm"
         >
@@ -75,7 +79,9 @@
 
     <v-expand-transition>
       <div
-        v-if="hasSubCalendars && showSubCalendars"
+        v-if="toggleState && hasSubCalendars"
+        v-show="showSubCalendars"
+        :id="subCalendarListId"
         class="sub-calendar-list tw-space-y-2 tw-rounded-md tw-px-2 tw-py-2 tw-text-black"
       >
         <div
@@ -103,6 +109,42 @@
 </template>
 
 <style scoped>
+.calendar-disclosure {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.25rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: left;
+}
+.calendar-disclosure:hover,
+.calendar-disclosure:focus-visible {
+  background-color: color-mix(in srgb, var(--opentime-accent) 10%, transparent);
+}
+.calendar-disclosure:focus-visible {
+  outline: 2px solid var(--opentime-accent);
+  outline-offset: -2px;
+}
+.calendar-disclosure-action,
+.calendar-disclosure .calendar-disclosure-icon {
+  color: var(--opentime-accent);
+}
+.calendar-disclosure-action {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.calendar-disclosure-icon {
+  flex: none;
+  transition: transform 150ms ease;
+}
+.calendar-disclosure[aria-expanded="true"] .calendar-disclosure-icon {
+  transform: rotate(90deg);
+}
+
 .sub-calendar-list {
   background-color: #ebf7ef;
 }
@@ -154,6 +196,9 @@ export default {
           this.account.email == this.authUser.email) ||
         this.toggleState
       )
+    },
+    subCalendarListId() {
+      return `sub-calendars-${this._uid}`
     },
     hasSubCalendars() {
       return this.account.calendarType !== calendarTypes.ICS

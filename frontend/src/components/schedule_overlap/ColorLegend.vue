@@ -11,6 +11,7 @@
     >
       <div
         class="tw-h-4 tw-w-4 tw-rounded tw-border tw-border-gray"
+        :class="{ 'availability-status-unavailable': darkIndividualColors && item.status === 'unavailable' }"
         :style="{ backgroundColor: swatchColor(item) }"
       ></div>
       <span class="tw-text-sm">{{ item.label }}</span>
@@ -24,6 +25,7 @@ export default {
   props: {
     timedEditColors: { type: Boolean, default: false },
     alternateProfile: { type: Boolean, default: false },
+    darkIndividualColors: { type: Boolean, default: false },
     compact: { type: Boolean, default: false },
   },
   data() {
@@ -37,7 +39,7 @@ export default {
   },
   methods: {
     swatchColor({ status, defaultColor }) {
-      if (this.alternateProfile) return `var(--availability-${status})`
+      if (this.alternateProfile || this.darkIndividualColors) return `var(--availability-${status})`
       if (!this.timedEditColors) return defaultColor
       const fallback = status === "unavailable" ? "#E5232333" : defaultColor
       return `var(--poll-edit-${status}, ${fallback})`

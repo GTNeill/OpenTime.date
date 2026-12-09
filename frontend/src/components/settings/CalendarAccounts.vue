@@ -5,6 +5,7 @@
   >
     <v-btn
       title="Show or hide your connected calendars"
+      :aria-expanded="String(showCalendars)"
       v-if="toggleState"
       class="-tw-ml-2 tw-w-[calc(100%+1rem)] tw-justify-between tw-px-2"
       block
@@ -55,7 +56,7 @@
                 <v-btn
                   title="Choose a provider to connect another calendar"
                   text
-                  color="primary"
+                  :color="$vuetify.theme.dark ? '#79dca2' : 'primary'"
                   :class="
                     toggleState
                       ? '-tw-ml-2 tw-mt-0 tw-w-min tw-px-2'

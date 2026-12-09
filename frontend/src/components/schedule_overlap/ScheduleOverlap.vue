@@ -14,7 +14,7 @@
         <div
           v-if="
             canUseAvailabilityProfiles ||
-            canUseSundayWeek ||
+            canUseCalendarWeek ||
             canToggleCalendarEventTitles
           "
           class="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 tw-px-4"
@@ -36,17 +36,30 @@
             </select>
           </label>
           <v-btn
-            v-if="canUseSundayWeek"
+            v-if="canUseCalendarWeek"
             outlined
             small
-            class="sunday-week-toggle"
-            :aria-pressed="showSundayWeek ? 'true' : 'false'"
+            class="calendar-week-toggle"
+            :aria-pressed="weekView === 'sunday' ? 'true' : 'false'"
             title="Switch between poll dates and a calendar week starting on Sunday"
             :disabled="dragging || scheduling"
-            @click="toggleSundayWeek"
+            @click="toggleWeekView('sunday')"
           >
             <v-icon left small aria-hidden="true">mdi-calendar-week</v-icon>
             Sunday week
+          </v-btn>
+          <v-btn
+            v-if="canUseCalendarWeek"
+            outlined
+            small
+            class="calendar-week-toggle"
+            :aria-pressed="weekView === 'work' ? 'true' : 'false'"
+            title="Show Monday to Friday and hide Saturday and Sunday"
+            :disabled="dragging || scheduling"
+            @click="toggleWeekView('work')"
+          >
+            <v-icon left small aria-hidden="true">mdi-calendar-week</v-icon>
+            Work week
           </v-btn>
           <v-btn
             v-if="canToggleCalendarEventTitles"
@@ -63,9 +76,17 @@
         <ColorLegend
           v-if="showProfilePreviewLegend"
           class="tw-mb-2 tw-px-4"
-          alternate-profile
+          :alternate-profile="usesShadedAvailability"
+          :dark-individual-colors="useDarkIndividualColors"
           compact
         />
+        <p
+          v-if="emptyWorkWeek"
+          class="tw-m-4 tw-text-sm"
+          role="status"
+        >
+          No Monday–Friday dates in this poll. Turn off Work week to see weekend dates.
+        </p>
         <div class="tw-flex tw-flex-col sm:tw-flex-row">
           <div
             class="tw-flex tw-grow tw-pl-4"
@@ -186,6 +207,7 @@
             <template v-else>
               <!-- Times -->
               <div
+                v-if="!emptyWorkWeek"
                 :class="calendarOnly ? 'tw-w-12' : ''"
                 class="tw-w-8 tw-flex-none sm:tw-w-12"
               >
@@ -251,6 +273,7 @@
               <!-- Middle section -->
               <div class="tw-grow">
                 <div
+                  v-show="!emptyWorkWeek"
                   ref="calendar"
                   @scroll="onCalendarScroll"
                   class="tw-relative tw-flex tw-flex-col"
@@ -275,7 +298,7 @@
                         class="tw-min-w-0 tw-flex-1 tw-bg-white"
                         :aria-current="isToday(day.displayDate) ? 'date' : null"
                         :class="
-                          usingSundayWeek && day.pollDayIndex == null &&
+                          usingCalendarWeek && day.pollDayIndex == null &&
                           !isToday(day.displayDate) &&
                           'tw-opacity-60'
                         "
@@ -291,7 +314,7 @@
                             <span class="calendar-weekday">{{ day.dayText }}</span>
                           </div>
                           <div
-                            v-if="usingSundayWeek && day.pollDayIndex == null"
+                            v-if="usingCalendarWeek && day.pollDayIndex == null"
                             class="tw-text-[10px] tw-text-dark-gray"
                           >
                             Not in poll
@@ -742,10 +765,11 @@
                     v-if="!isGroup && !isPhone"
                     class="tw-w-full"
                     v-model="availabilityType"
-                    :alternate-profile="usesShadedAvailability"
+                    :alternate-profile="usesShadedAvailability || (useDarkIndividualColors && !overlayAvailability)"
                   />
                   <ColorLegend
                     :timed-edit-colors="useTimedEditColors"
+                    :dark-individual-colors="useDarkIndividualColors && !overlayAvailability"
                     :alternate-profile="usesShadedAvailability"
                   />
                 </div>
@@ -1000,7 +1024,7 @@
                 <AvailabilityTypeToggle
                   class="tw-w-full"
                   v-model="availabilityType"
-                  :alternate-profile="usesShadedAvailability"
+                  :alternate-profile="usesShadedAvailability || (useDarkIndividualColors && !overlayAvailability)"
                 />
               </div>
             </div>
@@ -1095,7 +1119,7 @@
   border-color: var(--availability-overlay-border);
 }
 
-.sunday-week-toggle[aria-pressed="true"] {
+.calendar-week-toggle[aria-pressed="true"] {
   color: var(--opentime-accent);
   background-color: color-mix(in srgb, var(--opentime-accent) 12%, transparent);
 }
@@ -1315,7 +1339,7 @@ export default {
         (userPrefers12h() ? timeTypes.HOUR12 : timeTypes.HOUR24), // Whether 12-hour or 24-hour
       showCalendarEvents: false,
       showCalendarEventTitles: true,
-      showSundayWeek: false,
+      weekView: null,
       startCalendarOnMonday: prefersStartOnMonday(),
       calendarNow: Date.now(),
 
@@ -1529,9 +1553,12 @@ export default {
     usesShadedAvailability() {
       return this.activeAvailabilityProfile !== "stoplight"
     },
+    useDarkIndividualColors() {
+      return this.$vuetify.theme.dark && this.canUseAvailabilityProfiles
+    },
     showProfilePreviewLegend() {
       return (
-        this.usesShadedAvailability &&
+        (this.usesShadedAvailability || this.useDarkIndividualColors) &&
         (this.state === this.states.SINGLE_AVAILABILITY ||
           (this.defaultState === this.states.HEATMAP && this.singleHeatmapRespondent))
       )
@@ -1761,7 +1788,7 @@ export default {
 
       return days
     },
-    canUseSundayWeek() {
+    canUseCalendarWeek() {
       return (
         this.isSpecificDates &&
         !this.event.daysOnly &&
@@ -1772,20 +1799,26 @@ export default {
         this.allDays.length > 0
       )
     },
-    usingSundayWeek() {
-      return this.canUseSundayWeek && this.showSundayWeek
+    usingCalendarWeek() {
+      return this.canUseCalendarWeek && this.weekView !== null
     },
-    sundayPages() {
-      return sundayWeekPages(this.allDays, this.maxDaysPerPage, (date) =>
-        this.isSpecificTimes
+    emptyWorkWeek() {
+      return this.usingCalendarWeek && this.weekView === "work" && !this.days.length
+    },
+    calendarWeekPages() {
+      return sundayWeekPages(
+        this.allDays,
+        this.maxDaysPerPage,
+        (date) => this.isSpecificTimes
           ? new Date(date.getTime() - this.timezoneOffset * 60000)
-          : getDateDayOffset(date, this.dayOffset)
+          : getDateDayOffset(date, this.dayOffset),
+        { workWeek: this.weekView === "work" }
       )
     },
     /** Returns the rendered days, each pointing back to its original poll day. */
     days() {
-      if (this.usingSundayWeek) {
-        return (this.sundayPages[this.page] ?? []).map((day) => ({
+      if (this.usingCalendarWeek) {
+        return (this.calendarWeekPages[this.page] ?? []).map((day) => ({
           ...day,
           displayDate: day.localDate,
           dayText: this.daysOfWeek[day.localDate.getUTCDay()],
@@ -2251,7 +2284,7 @@ export default {
       return this.isPhone ? this.mobileNumDays : 7
     },
     hasNextPage() {
-      if (this.usingSundayWeek) return this.page + 1 < this.sundayPages.length
+      if (this.usingCalendarWeek) return this.page + 1 < this.calendarWeekPages.length
       if (this.event.daysOnly) {
         const lastDay = new Date(this.event.dates[this.event.dates.length - 1])
         const curDate = new Date(this.event.dates[0])
@@ -2306,7 +2339,7 @@ export default {
       return `closedHintText${this.state}` + ("&isGroup" ? this.isGroup : "")
     },
     hintTextShown() {
-      return this.showHintText && this.hintText != "" && !this.hintClosed
+      return !this.emptyWorkWeek && this.showHintText && this.hintText != "" && !this.hintClosed
     },
 
     timeslotClassStyle() {
@@ -2524,7 +2557,7 @@ export default {
         if (dayIndex == null) return null
         // A split morning belongs only to the previous *calendar* day.
         if (
-          this.usingSundayWeek &&
+          this.usingCalendarWeek &&
           this.splitTimes[1].length &&
           row < this.splitTimes[0].length &&
           !this.allDays[dayIndex].isConsecutive
@@ -3017,7 +3050,7 @@ export default {
         this.page * this.maxDaysPerPage
       )
       let pageEndDate = getDateDayOffset(pageStartDate, this.maxDaysPerPage)
-      if (this.usingSundayWeek) {
+      if (this.usingCalendarWeek) {
         const visible = this.days.filter((day) => day.dateObject)
         pageStartDate = visible[0]?.dateObject ?? pageStartDate
         const last = visible[visible.length - 1]?.dateObject ?? pageStartDate
@@ -3263,7 +3296,7 @@ export default {
         // Dashed border for currently selected timeslot
         classStyle.class +=
           "tw-border tw-border-dashed tw-border-black tw-z-10 "
-        if (this.usesShadedAvailability) {
+        if (this.usesShadedAvailability || this.useDarkIndividualColors) {
           classStyle.style.borderColor = "var(--availability-overlay-border)"
         }
       } else {
@@ -3353,11 +3386,14 @@ export default {
         return { class: c, style: s }
       }
 
-      if (this.usesShadedAvailability) {
-        const status = this.getShadedAvailabilityStatus(date, row, col, timeslotRespondents)
+      if (this.usesShadedAvailability || this.useDarkIndividualColors) {
+        const status = this.getIndividualAvailabilityStatus(date, row, col, timeslotRespondents)
         if (status) {
           s.backgroundColor = `var(--availability-${status})`
-          if (status === "unavailable") c += "tw-text-white "
+          if (status === "unavailable") c += "availability-status-unavailable tw-text-white "
+          if (this.useDarkIndividualColors) {
+            s.color = `var(--availability-${status}-ink, #fff)`
+          }
           return { class: c, style: s }
         }
       }
@@ -3535,7 +3571,7 @@ export default {
 
       return { class: c, style: s }
     },
-    getShadedAvailabilityStatus(date, row, col, timeslotRespondents) {
+    getIndividualAvailabilityStatus(date, row, col, timeslotRespondents) {
       const timestamp = date.getTime()
       if (
         this.state === this.states.EDIT_AVAILABILITY &&
@@ -3612,7 +3648,7 @@ export default {
         // Dashed border for currently selected timeslot
         classStyle.class +=
           "tw-outline-2 tw-outline-dashed tw-outline-black tw-z-10 "
-        if (this.usesShadedAvailability) {
+        if (this.usesShadedAvailability || this.useDarkIndividualColors) {
           classStyle.style.outlineColor = "var(--availability-overlay-border)"
         }
       } else {
@@ -3633,7 +3669,7 @@ export default {
       return classStyle
     },
     getTimeslotVon(row, col) {
-      if (this.usingSundayWeek && !this.getDateFromRowCol(row, col)) return {}
+      if (this.usingCalendarWeek && !this.getDateFromRowCol(row, col)) return {}
       if (this.interactable) {
         return {
           click: () => {
@@ -4366,8 +4402,9 @@ export default {
     // -----------------------------------
     //#region Pagination
     // -----------------------------------
-    toggleSundayWeek() {
-      this.showSundayWeek = !this.showSundayWeek
+    toggleWeekView(view) {
+      this.weekView = this.weekView === view ? null : view
+      this.curScheduledEvent = null
       this.page = 0
       this.timeslotSelected = false
       this.tooltipContent = ""
@@ -4795,7 +4832,7 @@ export default {
       this.hoveredCalendarEventTitle = ""
     },
     page() {
-      if (this.usingSundayWeek) this.curScheduledEvent = null
+      if (this.usingCalendarWeek) this.curScheduledEvent = null
       this.$nextTick(() => {
         this.setTimeslotSize()
       })
@@ -4814,14 +4851,14 @@ export default {
         }, 100)
       },
     },
-    usingSundayWeek() {
+    usingCalendarWeek() {
       this.page = 0
     },
-    sundayPages(pages) {
-      if (this.usingSundayWeek && this.page >= pages.length) this.page = 0
+    calendarWeekPages(pages) {
+      if (this.usingCalendarWeek && this.page >= pages.length) this.page = 0
     },
     maxDaysPerPage() {
-      if (this.usingSundayWeek) {
+      if (this.usingCalendarWeek) {
         this.page = 0
         this.curScheduledEvent = null
         return
