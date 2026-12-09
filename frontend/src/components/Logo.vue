@@ -1,58 +1,36 @@
 <template>
-  <v-img
-    :alt="alt"
-    class="shrink tw-cursor-pointer"
-    contain
-    :src="src"
-    transition="fade-transition"
-    :width="width"
-  />
+  <span class="opentime-logo" :class="{ 'opentime-logo--large': large }">
+    <img src="/opentime.svg" alt="" width="28" height="28" />
+    <span>OpenTime<span class="opentime-logo__suffix">.date</span></span>
+  </span>
 </template>
 
 <script>
-import { isPhone } from "@/utils"
-
 export default {
   name: "Logo",
-
-  props: {
-    type: {
-      type: "timeful" | "betterwhen2meet" | "aprilfools",
-      default: "timeful",
-    },
-  },
-
-  computed: {
-    isPhone() {
-      return isPhone(this.$vuetify)
-    },
-    alt() {
-      if (this.type === "betterwhen2meet") {
-        return "Betterwhen2meet Logo"
-      }
-
-      return "Timeful Logo"
-    },
-    src() {
-      switch (this.type) {
-        case "timeful":
-          return require("@/assets/timeful_logo_with_text.png")
-        case "betterwhen2meet":
-          return require("@/assets/april_fools_logo.png")
-        case "aprilfools":
-          return require("@/assets/april_fools_logo.png")
-      }
-    },
-    width() {
-      switch (this.type) {
-        case "timeful":
-          return this.isPhone ? 90 : 110
-        case "betterwhen2meet":
-          return this.isPhone ? 200 : 300
-        case "aprilfools":
-          return this.isPhone ? 200 : 300
-      }
-    },
-  },
+  props: { large: Boolean },
 }
 </script>
+
+<style scoped>
+.opentime-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--opentime-ink);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.opentime-logo__suffix {
+  color: var(--opentime-accent);
+}
+.opentime-logo--large {
+  font-size: 28px;
+}
+.opentime-logo--large img {
+  width: 38px;
+  height: 38px;
+}
+</style>

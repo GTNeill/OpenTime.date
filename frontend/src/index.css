@@ -1,3 +1,60 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --opentime-surface: #fff;
+  --opentime-ink: #17231e;
+  --opentime-muted: #52635b;
+  --opentime-border: #dce4df;
+  --opentime-accent: #007f49;
+}
+
+.opentime-dark {
+  color-scheme: dark;
+  --opentime-surface: #1b2521;
+  --opentime-ink: #eef4f0;
+  --opentime-muted: #b6c6bd;
+  --opentime-border: #3b4a43;
+  --opentime-accent: #79dca2;
+  --opentime-wash: #121b17;
+}
+
+.opentime-dark .v-application {
+  background-color: var(--opentime-wash);
+  color: var(--opentime-ink);
+}
+.opentime-dark :is(.tw-bg-white, .tw-bg-white\/70) {
+  background-color: var(--opentime-surface) !important;
+}
+.opentime-dark :is(.tw-bg-light-gray, .tw-bg-off-white) {
+  background-color: var(--opentime-wash) !important;
+}
+.opentime-dark :is(.tw-bg-light-gray-stroke, .tw-bg-light-gray-stroke\/50) {
+  background-color: #2b3932 !important;
+}
+.opentime-dark :is(.tw-bg-pale-green, .tw-bg-ligher-green) {
+  background-color: #203e30 !important;
+}
+.opentime-dark .tw-border-light-gray-stroke {
+  border-color: var(--opentime-border) !important;
+}
+.opentime-dark .tw-text-black {
+  color: var(--opentime-ink) !important;
+}
+.opentime-dark :is(.tw-text-dark-gray, .tw-text-very-dark-gray) {
+  color: var(--opentime-muted) !important;
+}
+.opentime-dark
+  :is(.tw-text-green, .tw-text-dark-green, .tw-text-darkest-green) {
+  color: var(--opentime-accent) !important;
+}
+.opentime-dark .tw-text-blue {
+  color: #8cbfff !important;
+}
+.opentime-dark .tw-text-red {
+  color: #ff9191 !important;
+}
+.opentime-dark .tw-text-dark-yellow {
+  color: #f2cc76 !important;
+}

@@ -108,7 +108,7 @@ func main() {
 	// Cors
 	corsOrigins := os.Getenv("CORS_ORIGINS")
 	if corsOrigins == "" {
-		corsOrigins = "https://www.schej.it,https://schej.it,https://www.timeful.app,https://timeful.app,http://localhost:8080"
+		corsOrigins = "https://www.schej.it,https://schej.it,https://www.timeful.app,https://timeful.app,https://opentime.date,http://localhost:8080"
 	}
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     strings.Split(corsOrigins, ","),
@@ -233,7 +233,7 @@ func noRouteHandler() gin.HandlerFunc {
 			event := db.GetEventByEitherId(eventId)
 
 			if event != nil {
-				title := fmt.Sprintf("%s - Timeful", event.Name)
+				title := fmt.Sprintf("%s - OpenTime.date", event.Name)
 				params["title"] = title
 				params["ogTitle"] = title
 

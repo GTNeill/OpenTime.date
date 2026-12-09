@@ -63,6 +63,11 @@ const routes = [
     component: () => import("@/views/Auth.vue"),
   },
   {
+    path: "/about",
+    name: "about",
+    component: () => import("@/views/About.vue"),
+  },
+  {
     path: "/privacy-policy",
     name: "privacy-policy",
     component: () => import("@/views/PrivacyPolicy.vue"),

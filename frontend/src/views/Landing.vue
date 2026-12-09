@@ -6,13 +6,13 @@
       <!-- Header -->
       <div class="tw-mb-16 sm:tw-mb-28">
         <div class="tw-flex tw-items-center tw-pt-5">
-          <Logo type="timeful" />
+          <router-link :to="{ name: 'landing' }"><Logo /></router-link>
 
           <v-spacer />
 
           <LandingPageHeader>
             <v-btn text @click="openHowItWorksDialog">How it works</v-btn>
-            <v-btn text href="/blog">Blog</v-btn>
+            <v-btn text :to="{ name: 'about' }">About</v-btn>
             <div v-if="authUser" class="tw-ml-2">
               <AuthUserMenu />
             </div>
@@ -25,24 +25,10 @@
         <div
           class="tw-mb-6 tw-flex tw-max-w-[26rem] tw-flex-col tw-items-center sm:tw-w-[35rem] sm:tw-max-w-none"
         >
-          <a
-            href="/blog/timeful-is-now-free/"
-            class="tw-mb-3 tw-rounded-2xl tw-border tw-border-green/40 tw-bg-green/10 tw-px-4 tw-py-1.5 tw-text-center tw-text-sm tw-text-very-dark-gray hover:tw-bg-green/20"
-          >
-            🎉 Timeful is now completely free to use!
-            <span class="tw-hidden md:tw-inline"
-              >We got rid of the banner ads + our premium subscription tier.{{
-                " "
-              }}</span
-            >
-            <span class="tw-whitespace-nowrap tw-font-medium tw-text-green"
-              >Read more on our blog →</span
-            >
-          </a>
           <div
             class="tw-mb-4 tw-flex tw-select-none tw-items-center tw-rounded-full tw-border tw-border-light-gray-stroke tw-bg-white/70 tw-px-2.5 tw-py-1.5 tw-text-sm tw-text-dark-gray"
           >
-            We're open source!
+            Powered by open-source Timeful
             <github-button
               v-once
               class="-tw-mb-1 tw-ml-2"
@@ -78,8 +64,8 @@
                 >
               </template>
               <span
-                >Timeful allows you to autofill your availability from Google
-                Calendar,<br class="tw-hidden sm:tw-block" />
+                >OpenTime.date lets you to autofill your availability from
+                Google Calendar,<br class="tw-hidden sm:tw-block" />
                 Outlook, Apple Calendar, or an ICS feed URL.</span
               > </v-tooltip
             >.
@@ -190,7 +176,7 @@
         <iframe
           class="tw-h-full tw-w-full"
           src="https://www.youtube.com/embed/vFkBC8BrkOk?si=pF64JAIyDhom_1do"
-          title="Timeful demo"
+          title="Timeful demo from the upstream project"
           frameborder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerpolicy="strict-origin-when-cross-origin"
@@ -203,7 +189,7 @@
     <div class="tw-flex tw-justify-center tw-bg-light-gray tw-py-12">
       <div class="tw-mx-4 tw-max-w-3xl tw-flex-1 sm:tw-mx-16">
         <div class="tw-text-center">
-          <Header> People love us on Reddit! </Header>
+          <Header> What people say about Timeful </Header>
           <div
             class="tw-mt-8 tw-grid tw-grid-cols-1 tw-gap-4 sm:tw-grid-cols-2"
           >
@@ -267,8 +253,6 @@
       </div>
     </div>
 
-    <Footer />
-
     <!-- Sign in dialog -->
     <SignInDialog
       v-model="signInDialog"
@@ -316,7 +300,6 @@ import SignInDialog from "@/components/SignInDialog.vue"
 import { calendarTypes } from "@/constants"
 import HowItWorksDialog from "@/components/HowItWorksDialog.vue"
 import { vueVimeoPlayer } from "vue-vimeo-player"
-import Footer from "@/components/Footer.vue"
 import PronunciationMenu from "@/components/PronunciationMenu.vue"
 import { mapState, mapMutations } from "vuex"
 import AuthUserMenu from "@/components/AuthUserMenu.vue"
@@ -325,7 +308,7 @@ export default {
   name: "Landing",
 
   metaInfo: {
-    title: "Timeful - Find a time to meet",
+    title: "OpenTime.date - Find a time to meet",
   },
 
   components: {
@@ -341,7 +324,6 @@ export default {
     SignInDialog,
     HowItWorksDialog,
     vueVimeoPlayer,
-    Footer,
     PronunciationMenu,
     AuthUserMenu,
   },
@@ -351,15 +333,15 @@ export default {
     newDialog: false,
     githubSnackbar: true,
     howItWorksSteps: [
-      "Create a Timeful event",
-      "Share the Timeful link with your group for them to fill out",
+      "Create an event",
+      "Share the event link with your group for them to fill out",
       "See where everybody's availability overlaps!",
     ],
     faqs: [
       {
-        question: "Does Timeful support timezones?",
+        question: "Does OpenTime.date support timezones?",
         answer:
-          "Yes! Timeful automatically converts all times to the viewer's local timezone. There's also a timezone selector at the bottom of every meeting poll if you would like to manually change it.",
+          "Yes! OpenTime.date automatically converts all times to the viewer's local timezone. There's also a timezone selector at the bottom of every meeting poll if you would like to manually change it.",
       },
       {
         question: "How many people can respond to an event?",
@@ -367,12 +349,12 @@ export default {
           "Unlimited! We've tested events with over 500+ responses and it works great.",
       },
       {
-        question: "What calendars does Timeful integrate with?",
+        question: "What calendars does OpenTime.date integrate with?",
         answer:
-          "Timeful allows you to autofill your availability from your Google Calendar, Outlook, Apple Calendar, or an ICS feed URL. We are working on adding more calendar types soon!",
+          "OpenTime.date lets you to autofill your availability from your Google Calendar, Outlook, Apple Calendar, or an ICS feed URL. We are working on adding more calendar types soon!",
       },
       {
-        question: "Is calendar access required in order to use Timeful?",
+        question: "Is calendar access required in order to use OpenTime.date?",
         answer:
           "Nope! You can manually input your availability, but we highly recommend allowing calendar access in order to view your calendar events while doing so.",
       },
@@ -387,7 +369,8 @@ export default {
           'If you are signed in, simply click the "Edit availability" button. If you entered your availability as a guest, hover over your name and click the pencil icon next to it.',
       },
       {
-        question: "How is Timeful different from Lettucemeet or When2meet?",
+        question:
+          "How is OpenTime.date different from Lettucemeet or When2meet?",
         points: [
           "Much better UI (web and mobile)",
           "Seamless and working calendar integration",
@@ -406,7 +389,7 @@ export default {
       },
       {
         question: `How do I send reminders to people to fill out an event?`,
-        answer: `Open the "Email Reminders" section when creating an event and input everybody's email address. Reminder emails will be sent the day of event creation, one day after, and three days after. <br><br>You will also receive an email once everybody has filled out the Timeful.`,
+        answer: `Open the "Email Reminders" section when creating an event and input everybody's email address. Reminder emails will be sent the day of event creation, one day after, and three days after. <br><br>You will also receive an email once everybody has filled out the poll.`,
         authRequired: true,
       },
     ],

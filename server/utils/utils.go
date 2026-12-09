@@ -115,13 +115,13 @@ func PrintHttpResponse(resp *http.Response) {
 
 // Returns the correct base url, based on whether we're on dev or prod
 func GetBaseUrl() string {
-	var baseUrl string
-	if IsRelease() {
-		baseUrl = "https://timeful.app"
-	} else {
-		baseUrl = "http://localhost:8080"
+	if baseURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_BASE_URL")), "/"); baseURL != "" {
+		return baseURL
 	}
-	return baseUrl
+	if IsRelease() {
+		return "https://opentime.date"
+	}
+	return "http://localhost:8080"
 }
 
 // Returns the value of the first non nil pointer in `args`.

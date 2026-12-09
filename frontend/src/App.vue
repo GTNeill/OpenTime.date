@@ -1,6 +1,5 @@
 <template>
   <v-app>
-    <DiscordBanner />
     <AutoSnackbar color="error" :text="error" />
     <AutoSnackbar color="tw-bg-blue" :text="info" />
     <SignInNotSupportedDialog v-model="webviewDialog" />
@@ -16,17 +15,15 @@
       :no-tabs="newDialogOptions.eventOnly"
       :folder-id="newDialogOptions.folderId"
     />
-    <UpvoteRedditSnackbar />
     <div
       v-if="showHeader"
-      class="tw-fixed tw-z-40 tw-h-14 tw-w-screen tw-bg-white sm:tw-h-16"
-      dark
+      class="tw-fixed tw-inset-x-0 tw-top-0 tw-z-40 tw-h-14 tw-bg-white sm:tw-h-16"
     >
       <div
         class="tw-relative tw-m-auto tw-flex tw-h-full tw-max-w-6xl tw-items-center tw-justify-center tw-px-4"
       >
         <router-link :to="{ name: 'home' }">
-          <Logo type="timeful" />
+          <Logo />
         </router-link>
         <v-expand-x-transition>
           <span
@@ -55,15 +52,16 @@
           target="_blank"
           @click="trackFeedbackClick"
         >
-          Give feedback
+          Timeful feedback
         </v-btn>
         <v-btn
           v-if="!isPhone"
           text
-          href="https://www.paypal.com/donate/?hosted_button_id=KWCH6LGJCP6E6"
+          href="https://ko-fi.com/opentime"
+          rel="noopener noreferrer"
           target="_blank"
         >
-          Donate
+          Buy me a coffee
         </v-btn>
         <v-btn
           v-if="$route.name === 'home' && !isPhone"
@@ -86,15 +84,14 @@
     </div>
 
     <v-main>
-      <div class="tw-flex tw-h-screen tw-flex-col">
-        <div
-          class="tw-relative tw-flex-1 tw-overscroll-auto"
-          :class="routerViewClass"
-        >
-          <router-view v-if="loaded" :key="$route.fullPath" />
-        </div>
+      <div
+        class="tw-relative tw-h-full tw-overscroll-auto"
+        :class="routerViewClass"
+      >
+        <router-view v-if="loaded" :key="$route.fullPath" />
       </div>
     </v-main>
+    <Footer :dark="$vuetify.theme.dark" @toggle-theme="toggleTheme" />
   </v-app>
 </template>
 
@@ -238,17 +235,18 @@ import { authTypes, calendarTypes, eventTypes } from "@/constants"
 import AutoSnackbar from "@/components/AutoSnackbar"
 import AuthUserMenu from "@/components/AuthUserMenu.vue"
 import SignInNotSupportedDialog from "@/components/SignInNotSupportedDialog.vue"
-import UpvoteRedditSnackbar from "@/components/UpvoteRedditSnackbar.vue"
+import Footer from "@/components/Footer.vue"
+import { setThemePreference } from "@/utils/theme_preference"
 import Logo from "@/components/Logo.vue"
 import isWebview from "is-ua-webview"
 import NewDialog from "./components/NewDialog.vue"
 import SignInDialog from "@/components/SignInDialog.vue"
-import DiscordBanner from "@/components/DiscordBanner.vue"
 
 export default {
   name: "App",
 
   metaInfo: {
+    title: "OpenTime.date",
     htmlAttrs: {
       lang: "en-US",
     },
@@ -259,10 +257,9 @@ export default {
     AuthUserMenu,
     SignInNotSupportedDialog,
     NewDialog,
-    UpvoteRedditSnackbar,
+    Footer,
     Logo,
     SignInDialog,
-    DiscordBanner,
   },
 
   data: () => ({
@@ -294,9 +291,9 @@ export default {
       let c = ""
       if (this.showHeader) {
         if (this.isPhone) {
-          c += "tw-pt-12 "
-        } else {
           c += "tw-pt-14 "
+        } else {
+          c += "tw-pt-16 "
         }
       }
       return c
@@ -304,6 +301,12 @@ export default {
   },
 
   methods: {
+    toggleTheme() {
+      const dark = !this.$vuetify.theme.dark
+      this.$vuetify.theme.dark = dark
+      document.documentElement.classList.toggle("opentime-dark", dark)
+      setThemePreference(dark)
+    },
     ...mapMutations([
       "setAuthUser",
       "setSignUpFormEnabled",

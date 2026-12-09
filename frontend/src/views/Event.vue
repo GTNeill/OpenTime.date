@@ -69,7 +69,7 @@
           <v-card-text>
             <p>
               <span class="tw-font-bold"
-                >You haven't filled out all pages of this Timeful.</span
+                >You haven't filled out all pages of this poll.</span
               >
               Availability for the pages you didn't visit won't be saved.
             </p>
@@ -316,7 +316,7 @@
             href="https://forms.gle/A96i4TTWeKgH3P1W6"
             target="_blank"
           >
-            Give feedback to Timeful team
+            Give feedback to the Timeful project
           </v-btn>
           <div
             class="tw-w-full tw-border-t tw-border-solid tw-border-gray"
@@ -325,10 +325,11 @@
             class="tw-h-16"
             block
             text
-            href="https://www.paypal.com/donate/?hosted_button_id=KWCH6LGJCP6E6"
+            href="https://ko-fi.com/opentime"
+            rel="noopener noreferrer"
             target="_blank"
           >
-            Donate
+            Buy me a coffee
           </v-btn>
           <div
             class="tw-w-full tw-border-t tw-border-solid tw-border-gray"
@@ -630,7 +631,6 @@ export default {
     ...mapActions(["showError", "showInfo", "getEvents"]),
     ...mapMutations(["setAuthUser"]),
 
-
     /** Show choice dialog if not signed in, otherwise, immediately start editing availability */
     addAvailability() {
       if (!this.scheduleOverlapComponent) return
@@ -730,7 +730,6 @@ export default {
       this.event = await get(url)
       processEvent(this.event)
     },
-
 
     setAvailabilityAutomatically(calendarType = calendarTypes.GOOGLE) {
       /* Prompts user to sign in when "set availability automatically" button clicked */
@@ -1808,7 +1807,7 @@ export default {
         this.$nextTick(() => {
           this.scheduleOverlapComponent = this.$refs.scheduleOverlap
         })
-        document.title = `${this.event.name} - Timeful`
+        document.title = `${this.event.name} - OpenTime.date`
       }
     },
     scheduleOverlapComponent() {

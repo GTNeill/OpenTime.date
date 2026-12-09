@@ -1,3 +1,11 @@
+# OpenTime.date
+
+OpenTime.date is an independently hosted, modified instance of [Timeful](https://github.com/schej-it/timeful.app), created by [Jonathan Liu](https://github.com/jonyTF) and its contributors. This fork adds OpenTime.date branding and a dark theme and retains the [GNU Affero General Public License v3.0](./LICENSE). See the original project information below.
+
+For a custom deployment, update the public domain, `CORS_ORIGINS`, and the Google OAuth redirect URI. Server-generated links default to `https://opentime.date` in release builds; set `PUBLIC_BASE_URL` to override that origin.
+
+## Upstream: Timeful
+
 <div align="center">
   
 <img src="./.github/assets/images/logo.svg" width="200px" alt="Timeful logo" />

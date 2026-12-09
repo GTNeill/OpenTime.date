@@ -44,7 +44,7 @@
             @click="convertW2M"
             class="tw-cursor-pointer tw-text-sm tw-font-normal tw-text-dark-gray tw-underline"
           >
-            Convert When2meet to Timeful
+            Convert When2meet to OpenTime.date
           </div>
           <div
             @click="importTimeful"
@@ -103,7 +103,7 @@ export default {
   name: "Home",
 
   metaInfo: {
-    title: "Home - Timeful",
+    title: "Home - OpenTime.date",
   },
 
   components: {
