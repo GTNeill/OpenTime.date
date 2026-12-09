@@ -1,0 +1,1712 @@
+diff --git a/README.md b/README.md
+index ceaf17a7..0546329c 100644
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,11 @@
++# OpenTime.date
++
++OpenTime.date is an independently hosted, modified instance of [Timeful](https://github.com/schej-it/timeful.app), created by [Jonathan Liu](https://github.com/jonyTF) and its contributors. This fork adds OpenTime.date branding and a dark theme and retains the [GNU Affero General Public License v3.0](./LICENSE). See the original project information below.
++
++For a custom deployment, update the public domain, `CORS_ORIGINS`, and the Google OAuth redirect URI. Server-generated links default to `https://opentime.date` in release builds; set `PUBLIC_BASE_URL` to override that origin.
++
++## Upstream: Timeful
++
+ <div align="center">
+   
+ <img src="./.github/assets/images/logo.svg" width="200px" alt="Timeful logo" />
+diff --git a/frontend/public/img/opentime-og.png b/frontend/public/img/opentime-og.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b3217df8ba35f874459f89e8e645c58fd1b7e7c3
+GIT binary patch
+literal 19974
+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
+OFnGH9xvX<aXaWF>u0$RH
+
+literal 0
+HcmV?d00001
+
+diff --git a/frontend/public/index.html b/frontend/public/index.html
+index 19d37d75..e1c8ee61 100644
+--- a/frontend/public/index.html
++++ b/frontend/public/index.html
+@@ -19,7 +19,7 @@
+     <meta charset="utf-8" />
+     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+     <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+-    <link rel="icon" href="<%= BASE_URL %>favicon.ico" />
++    <link rel="icon" href="<%= BASE_URL %>opentime.svg" />
+     <!-- Chrome, Firefox OS and Opera -->
+     <meta name="theme-color" content="#FFFFFF" />
+     <!-- Windows Phone -->
+@@ -27,16 +27,16 @@
+     <!-- iOS Safari -->
+     <meta name="apple-mobile-web-app-status-bar-style" content="#FFFFFF" />
+     <div style="display:none">
+-    {{ $defaultTitle := "Timeful - Find a time to meet" }}
+-    {{ $defaultDescription := "Timeful helps you find the best time for a group to meet. It is a free availability poll that is easy to use and integrates with your calendar." }}
+-    {{ $defaultOgImage := "/img/ogImage.png" }}
++    {{ $defaultTitle := "OpenTime.date - Find a time to meet" }}
++    {{ $defaultDescription := "OpenTime.date helps you find the best time for a group to meet. It is a free availability poll that is easy to use and integrates with your calendar." }}
++    {{ $defaultOgImage := "/img/opentime-og.png" }}
+     </div>
+-    <!-- <title>Timeful - Find a time to meet</title>
+-    <meta name="description" content="Timeful helps you find the best time for a group to meet. It is a free availability poll that is easy to use and integrates with your calendar." />
+-    <meta property="og:title" content="Timeful - Find a time to meet" />
+-    <meta property="og:description" content="Timeful helps you find the best time for a group to meet. It is a free availability poll that is easy to use and integrates with your calendar." />
+-    <meta property="og:image" content="/img/ogImage.png" />
+-    <meta property="og:image:secure_url" content="/img/ogImage.png" /> -->
++    <!-- <title>OpenTime.date - Find a time to meet</title>
++    <meta name="description" content="OpenTime.date helps you find the best time for a group to meet. It is a free availability poll that is easy to use and integrates with your calendar." />
++    <meta property="og:title" content="OpenTime.date - Find a time to meet" />
++    <meta property="og:description" content="OpenTime.date helps you find the best time for a group to meet. It is a free availability poll that is easy to use and integrates with your calendar." />
++    <meta property="og:image" content="/img/opentime-og.png" />
++    <meta property="og:image:secure_url" content="/img/opentime-og.png" /> -->
+     <title>{{ or .title $defaultTitle }}</title>
+     <meta 
+       name="description" 
+@@ -70,7 +70,7 @@
+     <!-- End Google Tag Manager (noscript) -->
+     <noscript>
+       <strong
+-        >We're sorry but <%= htmlWebpackPlugin.options.title %> doesn't work
++        >We're sorry but OpenTime.date doesn't work
+         properly without JavaScript enabled. Please enable it to
+         continue.</strong
+       >
+diff --git a/frontend/public/opentime.svg b/frontend/public/opentime.svg
+new file mode 100644
+index 00000000..0207adc7
+--- /dev/null
++++ b/frontend/public/opentime.svg
+@@ -0,0 +1,5 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
++  <rect width="64" height="64" rx="17" fill="#007f49"/>
++  <circle cx="32" cy="32" r="18" fill="none" stroke="#fff" stroke-width="4"/>
++  <path d="M32 21v12l8 5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
++</svg>
+diff --git a/frontend/src/App.vue b/frontend/src/App.vue
+index 0e022231..db53c540 100644
+--- a/frontend/src/App.vue
++++ b/frontend/src/App.vue
+@@ -1,6 +1,5 @@
+ <template>
+   <v-app>
+-    <DiscordBanner />
+     <AutoSnackbar color="error" :text="error" />
+     <AutoSnackbar color="tw-bg-blue" :text="info" />
+     <SignInNotSupportedDialog v-model="webviewDialog" />
+@@ -16,17 +15,15 @@
+       :no-tabs="newDialogOptions.eventOnly"
+       :folder-id="newDialogOptions.folderId"
+     />
+-    <UpvoteRedditSnackbar />
+     <div
+       v-if="showHeader"
+-      class="tw-fixed tw-z-40 tw-h-14 tw-w-screen tw-bg-white sm:tw-h-16"
+-      dark
++      class="tw-fixed tw-inset-x-0 tw-top-0 tw-z-40 tw-h-14 tw-bg-white sm:tw-h-16"
+     >
+       <div
+         class="tw-relative tw-m-auto tw-flex tw-h-full tw-max-w-6xl tw-items-center tw-justify-center tw-px-4"
+       >
+         <router-link :to="{ name: 'home' }">
+-          <Logo type="timeful" />
++          <Logo />
+         </router-link>
+         <v-expand-x-transition>
+           <span
+@@ -55,15 +52,16 @@
+           target="_blank"
+           @click="trackFeedbackClick"
+         >
+-          Give feedback
++          Timeful feedback
+         </v-btn>
+         <v-btn
+           v-if="!isPhone"
+           text
+-          href="https://www.paypal.com/donate/?hosted_button_id=KWCH6LGJCP6E6"
++          href="https://ko-fi.com/opentime"
++          rel="noopener noreferrer"
+           target="_blank"
+         >
+-          Donate
++          Buy me a coffee
+         </v-btn>
+         <v-btn
+           v-if="$route.name === 'home' && !isPhone"
+@@ -86,15 +84,14 @@
+     </div>
+ 
+     <v-main>
+-      <div class="tw-flex tw-h-screen tw-flex-col">
+-        <div
+-          class="tw-relative tw-flex-1 tw-overscroll-auto"
+-          :class="routerViewClass"
+-        >
+-          <router-view v-if="loaded" :key="$route.fullPath" />
+-        </div>
++      <div
++        class="tw-relative tw-h-full tw-overscroll-auto"
++        :class="routerViewClass"
++      >
++        <router-view v-if="loaded" :key="$route.fullPath" />
+       </div>
+     </v-main>
++    <Footer :dark="$vuetify.theme.dark" @toggle-theme="toggleTheme" />
+   </v-app>
+ </template>
+ 
+@@ -238,17 +235,18 @@ import { authTypes, calendarTypes, eventTypes } from "@/constants"
+ import AutoSnackbar from "@/components/AutoSnackbar"
+ import AuthUserMenu from "@/components/AuthUserMenu.vue"
+ import SignInNotSupportedDialog from "@/components/SignInNotSupportedDialog.vue"
+-import UpvoteRedditSnackbar from "@/components/UpvoteRedditSnackbar.vue"
++import Footer from "@/components/Footer.vue"
++import { setThemePreference } from "@/utils/theme_preference"
+ import Logo from "@/components/Logo.vue"
+ import isWebview from "is-ua-webview"
+ import NewDialog from "./components/NewDialog.vue"
+ import SignInDialog from "@/components/SignInDialog.vue"
+-import DiscordBanner from "@/components/DiscordBanner.vue"
+ 
+ export default {
+   name: "App",
+ 
+   metaInfo: {
++    title: "OpenTime.date",
+     htmlAttrs: {
+       lang: "en-US",
+     },
+@@ -259,10 +257,9 @@ export default {
+     AuthUserMenu,
+     SignInNotSupportedDialog,
+     NewDialog,
+-    UpvoteRedditSnackbar,
++    Footer,
+     Logo,
+     SignInDialog,
+-    DiscordBanner,
+   },
+ 
+   data: () => ({
+@@ -294,9 +291,9 @@ export default {
+       let c = ""
+       if (this.showHeader) {
+         if (this.isPhone) {
+-          c += "tw-pt-12 "
+-        } else {
+           c += "tw-pt-14 "
++        } else {
++          c += "tw-pt-16 "
+         }
+       }
+       return c
+@@ -304,6 +301,12 @@ export default {
+   },
+ 
+   methods: {
++    toggleTheme() {
++      const dark = !this.$vuetify.theme.dark
++      this.$vuetify.theme.dark = dark
++      document.documentElement.classList.toggle("opentime-dark", dark)
++      setThemePreference(dark)
++    },
+     ...mapMutations([
+       "setAuthUser",
+       "setSignUpFormEnabled",
+diff --git a/frontend/src/components/FeatureNotReadyDialog.vue b/frontend/src/components/FeatureNotReadyDialog.vue
+index 8409eae3..84f7c2ef 100644
+--- a/frontend/src/components/FeatureNotReadyDialog.vue
++++ b/frontend/src/components/FeatureNotReadyDialog.vue
+@@ -15,7 +15,7 @@
+       </v-card-title>
+       <v-card-text class="tw-text-very-dark-gray">
+         You've caught us a bit early! We're considering adding folders to
+-        Timeful, and will do so once we get enough demand from users.
++        OpenTime.date, and will do so once we get enough demand from users.
+         <v-textarea
+           v-model="folderUsageFeedback"
+           label="What would you like to use folders for?"
+diff --git a/frontend/src/components/Footer.vue b/frontend/src/components/Footer.vue
+index 0a528125..2fbf0702 100644
+--- a/frontend/src/components/Footer.vue
++++ b/frontend/src/components/Footer.vue
+@@ -1,232 +1,94 @@
+ <template>
+-  <footer class="tw-bg-green tw-p-8 tw-text-white">
+-    <div class="tw-mx-auto tw-max-w-7xl">
+-      <div class="tw-flex tw-flex-col tw-gap-8 md:tw-grid md:tw-grid-cols-4">
+-        <!-- Logo and Info -->
+-        <div>
+-          <div class="tw-mb-3 tw-flex tw-items-center">
+-            <v-icon class="tw-mr-1 tw-text-white">mdi-calendar-blank</v-icon>
+-            <span class="tw-text-2xl tw-font-medium">timeful</span>
+-          </div>
+-          <div class="tw-mb-6 tw-leading-snug">
+-            Made with 💚 by
+-            <a
+-              href="https://x.com/jonathanzliu/"
+-              target="_blank"
+-              class="tw-text-white tw-underline"
+-              >@jonathanzliu</a
+-            >
+-          </div>
+-          <div class="tw-mb-6 tw-flex tw-items-center tw-space-x-3">
+-            <a href="https://x.com/timeful_app" aria-label="X" target="_blank">
+-              <svg
+-                xmlns="http://www.w3.org/2000/svg"
+-                viewBox="0 0 512 512"
+-                class="tw-size-5 tw-fill-current tw-text-white/80 hover:tw-text-white"
+-              >
+-                <path
+-                  d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"
+-                ></path>
+-              </svg>
+-            </a>
+-            <a
+-              href="https://github.com/schej-it/timeful.app"
+-              aria-label="GitHub"
+-              target="_blank"
+-              ><v-icon class="tw-text-white/80 hover:tw-text-white"
+-                >mdi-github</v-icon
+-              ></a
+-            >
+-            <a
+-              href="https://www.linkedin.com/company/schejit"
+-              aria-label="LinkedIn"
+-              target="_blank"
+-              ><v-icon class="tw-text-white/80 hover:tw-text-white"
+-                >mdi-linkedin</v-icon
+-              ></a
+-            >
+-            <a
+-              href="https://www.reddit.com/r/timefulapp/"
+-              target="_blank"
+-              aria-label="Reddit"
+-              ><v-icon class="tw-text-white/80 hover:tw-text-white"
+-                >mdi-reddit</v-icon
+-              ></a
+-            >
+-            <a
+-              href="https://discord.gg/v6raNqYxx3"
+-              target="_blank"
+-              aria-label="Discord"
+-            >
+-              <svg
+-                id="Discord-Logo"
+-                xmlns="http://www.w3.org/2000/svg"
+-                viewBox="0 0 126.644 96"
+-                class="tw-size-5 tw-fill-current tw-text-white/80 hover:tw-text-white"
+-              >
+-                <path
+-                  d="M81.15,0c-1.2376,2.1973-2.3489,4.4704-3.3591,6.794-9.5975-1.4396-19.3718-1.4396-28.9945,0-.985-2.3236-2.1216-4.5967-3.3591-6.794-9.0166,1.5407-17.8059,4.2431-26.1405,8.0568C2.779,32.5304-1.6914,56.3725.5312,79.8863c9.6732,7.1476,20.5083,12.603,32.0505,16.0884,2.6014-3.4854,4.8998-7.1981,6.8698-11.0623-3.738-1.3891-7.3497-3.1318-10.8098-5.1523.9092-.6567,1.7932-1.3386,2.6519-1.9953,20.281,9.547,43.7696,9.547,64.0758,0,.8587.7072,1.7427,1.3891,2.6519,1.9953-3.4601,2.0457-7.0718,3.7632-10.835,5.1776,1.97,3.8642,4.2683,7.5769,6.8698,11.0623,11.5419-3.4854,22.3769-8.9156,32.0509-16.0631,2.626-27.2771-4.496-50.9172-18.817-71.8548C98.9811,4.2684,90.1918,1.5659,81.1752.0505l-.0252-.0505ZM42.2802,65.4144c-6.2383,0-11.4159-5.6575-11.4159-12.6535s4.9755-12.6788,11.3907-12.6788,11.5169,5.708,11.4159,12.6788c-.101,6.9708-5.026,12.6535-11.3907,12.6535ZM84.3576,65.4144c-6.2637,0-11.3907-5.6575-11.3907-12.6535s4.9755-12.6788,11.3907-12.6788,11.4917,5.708,11.3906,12.6788c-.101,6.9708-5.026,12.6535-11.3906,12.6535Z"
+-                />
+-              </svg>
+-            </a>
+-          </div>
+-          <div class="tw-flex tw-flex-col tw-gap-2">
+-            <router-link :to="{ name: 'privacy-policy' }" class="tw-text-sm">
+-              Privacy Policy
+-            </router-link>
+-          </div>
+-        </div>
+-        <!-- Links -->
+-        <div class="tw-flex tw-flex-col tw-gap-2">
+-          <div class="tw-mb-1 tw-font-bold">Links</div>
+-          <div>
+-            <a href="/blog" class="tw-text-sm">Blog</a>
+-          </div>
+-          <div>
+-            <v-menu :nudge-bottom="10" offset-y :close-on-content-click="false">
+-              <template v-slot:activator="{ on, attrs }">
+-                <span
+-                  class="tw-cursor-pointer tw-text-sm tw-text-white/80 hover:tw-text-white"
+-                  v-bind="attrs"
+-                  v-on="on"
+-                >
+-                  Contact us
+-                </span>
+-              </template>
+-              <v-card class="tw-p-3">
+-                <div class="tw-text-sm">
+-                  Email us at
+-                  <span class="tw-text-green tw-underline"
+-                    >contact@timeful.app</span
+-                  >
+-                </div>
+-              </v-card>
+-            </v-menu>
+-          </div>
+-          <div>
+-            <a
+-              href="https://forms.gle/A96i4TTWeKgH3P1W6"
+-              target="_blank"
+-              class="tw-text-sm"
+-              >Give Feedback</a
+-            >
+-          </div>
+-          <div>
+-            <a
+-              href="https://www.paypal.com/donate/?hosted_button_id=KWCH6LGJCP6E6"
+-              target="_blank"
+-              class="tw-text-sm"
+-              >Donate</a
+-            >
+-          </div>
+-        </div>
+-        <!-- Articles -->
+-        <div class="tw-flex tw-flex-col tw-gap-2">
+-          <div class="tw-mb-1 tw-font-bold">Articles</div>
+-          <div>
+-            <a href="/blog/timeful-is-now-free/" class="tw-text-sm"
+-              >Timeful is now completely free</a
+-            >
+-          </div>
+-          <div>
+-            <a href="/blog/schej-is-now-timeful/" class="tw-text-sm"
+-              >Schej is now Timeful</a
+-            >
+-          </div>
+-          <div>
+-            <a href="/blog/about/" class="tw-text-sm"
+-              >Welcome to the Timeful blog!</a
+-            >
+-          </div>
+-          <div>
+-            <a href="/blog/doodle/" class="tw-text-sm">Timeful vs Doodle</a>
+-          </div>
+-          <div>
+-            <a href="/blog/when2meet/" class="tw-text-sm"
+-              >Timeful vs When2meet</a
+-            >
+-          </div>
+-          <div>
+-            <a href="/blog/gcalandwhen2meet/" class="tw-text-sm"
+-              >How to use When2meet with Google Calendar</a
+-            >
+-          </div>
+-        </div>
+-        <!-- Reddit posts -->
+-        <div class="tw-flex tw-flex-col tw-gap-2">
+-          <div class="tw-mb-1 tw-font-bold">Reddit posts</div>
+-          <div>
+-            <a
+-              href="https://www.reddit.com/r/opensource/comments/1dlol7r/i_made_a_better_when2meet/"
+-              target="_blank"
+-              class="tw-text-sm"
+-              >I made a better when2meet</a
+-            >
+-          </div>
+-          <div>
+-            <a
+-              href="https://www.reddit.com/r/opensource/comments/1klu471/i_made_a_doodle_alternative/"
+-              target="_blank"
+-              class="tw-text-sm"
+-              >I made a Doodle alternative</a
+-            >
+-          </div>
+-        </div>
+-      </div>
+-      <div
+-        class="tw-mt-8 tw-border-t tw-border-white/20 tw-pt-4 tw-text-sm tw-text-white/80"
+-      >
+-        &copy; {{ new Date().getFullYear() }} Liu Laboratories LLC. All rights
+-        reserved.
+-      </div>
++  <footer
++    class="opentime-footer"
++    :class="{ 'opentime-footer--event': eventPage }"
++  >
++    <div class="opentime-footer__inner">
++      <router-link :to="{ name: 'landing' }"><Logo /></router-link>
++      <nav aria-label="Footer">
++        <v-btn text small :to="{ name: 'about' }">About</v-btn>
++        <v-btn text small :to="{ name: 'privacy-policy' }">Privacy</v-btn>
++        <v-btn text small :to="{ name: 'cookie-settings' }">Cookies</v-btn>
++        <v-btn
++          text
++          small
++          :aria-pressed="String(dark)"
++          @click="$emit('toggle-theme')"
++        >
++          <v-icon small left aria-hidden="true">{{
++            dark ? "mdi-weather-sunny" : "mdi-weather-night"
++          }}</v-icon>
++          Dark mode
++        </v-btn>
++        <v-btn
++          outlined
++          small
++          href="https://github.com/schej-it/timeful.app"
++          target="_blank"
++          rel="noopener noreferrer"
++        >
++          Built on timeful
++        </v-btn>
++        <v-btn
++          depressed
++          small
++          class="opentime-footer__coffee"
++          href="https://ko-fi.com/opentime"
++          target="_blank"
++          rel="noopener noreferrer"
++        >
++          <v-icon small left aria-hidden="true">mdi-coffee-outline</v-icon>
++          Buy me a coffee
++        </v-btn>
++      </nav>
+     </div>
+   </footer>
+ </template>
+ 
+-<style scoped>
+-div:has(a) {
+-  @apply tw-leading-none;
+-}
+-a {
+-  @apply tw-text-white/80 !important;
+-}
+-a:hover {
+-  @apply tw-text-white !important;
+-}
+-</style>
+-
+ <script>
+-import { mapActions } from "vuex"
++import Logo from "@/components/Logo.vue"
+ 
+ export default {
+   name: "Footer",
+-  data() {
+-    return {
+-      contractAddress: "2uHvhSasjzHm4PPAWaVpuU7yKtd4yUGYx6WK2oxutQnm",
+-    }
+-  },
++  components: { Logo },
++  props: { dark: Boolean },
+   computed: {
+-    contractAddressTruncated() {
+-      return (
+-        this.contractAddress.slice(0, 6) +
+-        "..." +
+-        this.contractAddress.slice(-4)
+-      )
+-    },
+-  },
+-  methods: {
+-    ...mapActions(["showInfo"]),
+-    copyContractAddress() {
+-      navigator.clipboard
+-        .writeText(this.contractAddress)
+-        .then(() => {
+-          this.showInfo("Contract address copied to clipboard!")
+-        })
+-        .catch((err) => {
+-          console.error("Failed to copy contract address: ", err)
+-          // Optionally, show an error message to the user
+-        })
++    eventPage() {
++      return ["event", "group", "signUp"].includes(this.$route.name)
+     },
+   },
+ }
+ </script>
++
++<style scoped>
++.opentime-footer {
++  background: var(--opentime-surface);
++  border-top: 1px solid var(--opentime-border);
++  color: var(--opentime-ink);
++}
++.opentime-footer__inner {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 16px;
++  max-width: 72rem;
++  margin: auto;
++  padding: 20px 16px;
++}
++.opentime-footer nav {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  align-items: center;
++}
++.opentime-footer .opentime-footer__coffee {
++  background-color: #ffdf81 !important;
++  color: #272011;
++}
++@media (max-width: 767px) {
++  .opentime-footer--event {
++    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
++  }
++}
++</style>
+diff --git a/frontend/src/components/Logo.vue b/frontend/src/components/Logo.vue
+index 6f24819e..0c703e1d 100644
+--- a/frontend/src/components/Logo.vue
++++ b/frontend/src/components/Logo.vue
+@@ -1,58 +1,36 @@
+ <template>
+-  <v-img
+-    :alt="alt"
+-    class="shrink tw-cursor-pointer"
+-    contain
+-    :src="src"
+-    transition="fade-transition"
+-    :width="width"
+-  />
++  <span class="opentime-logo" :class="{ 'opentime-logo--large': large }">
++    <img src="/opentime.svg" alt="" width="28" height="28" />
++    <span>OpenTime<span class="opentime-logo__suffix">.date</span></span>
++  </span>
+ </template>
+ 
+ <script>
+-import { isPhone } from "@/utils"
+-
+ export default {
+   name: "Logo",
+-
+-  props: {
+-    type: {
+-      type: "timeful" | "betterwhen2meet" | "aprilfools",
+-      default: "timeful",
+-    },
+-  },
+-
+-  computed: {
+-    isPhone() {
+-      return isPhone(this.$vuetify)
+-    },
+-    alt() {
+-      if (this.type === "betterwhen2meet") {
+-        return "Betterwhen2meet Logo"
+-      }
+-
+-      return "Timeful Logo"
+-    },
+-    src() {
+-      switch (this.type) {
+-        case "timeful":
+-          return require("@/assets/timeful_logo_with_text.png")
+-        case "betterwhen2meet":
+-          return require("@/assets/april_fools_logo.png")
+-        case "aprilfools":
+-          return require("@/assets/april_fools_logo.png")
+-      }
+-    },
+-    width() {
+-      switch (this.type) {
+-        case "timeful":
+-          return this.isPhone ? 90 : 110
+-        case "betterwhen2meet":
+-          return this.isPhone ? 200 : 300
+-        case "aprilfools":
+-          return this.isPhone ? 200 : 300
+-      }
+-    },
+-  },
++  props: { large: Boolean },
+ }
+ </script>
++
++<style scoped>
++.opentime-logo {
++  display: inline-flex;
++  align-items: center;
++  gap: 7px;
++  color: var(--opentime-ink);
++  font-size: 17px;
++  font-weight: 700;
++  letter-spacing: -0.06em;
++  white-space: nowrap;
++}
++.opentime-logo__suffix {
++  color: var(--opentime-accent);
++}
++.opentime-logo--large {
++  font-size: 28px;
++}
++.opentime-logo--large img {
++  width: 38px;
++  height: 38px;
++}
++</style>
+diff --git a/frontend/src/components/SignInNotSupportedDialog.vue b/frontend/src/components/SignInNotSupportedDialog.vue
+index 18fb1490..b8b54d69 100644
+--- a/frontend/src/components/SignInNotSupportedDialog.vue
++++ b/frontend/src/components/SignInNotSupportedDialog.vue
+@@ -5,7 +5,7 @@
+       <v-card-title>Google sign in not supported</v-card-title>
+       <v-card-text>
+         <p>
+-          This usually happens when you open a Timeful link from Instagram or
++          This usually happens when you open an OpenTime.date link from Instagram or
+           Messenger.
+         </p>
+         <p>
+diff --git a/frontend/src/components/When2meetImportDialog.vue b/frontend/src/components/When2meetImportDialog.vue
+index 5d4b8474..79dc8c81 100644
+--- a/frontend/src/components/When2meetImportDialog.vue
++++ b/frontend/src/components/When2meetImportDialog.vue
+@@ -3,7 +3,7 @@
+     <v-card>
+       <v-card-title>
+         <span class="tw-text-xl tw-font-medium"
+-          >Convert When2meet to Timeful</span
++          >Convert When2meet to OpenTime.date</span
+         >
+         <v-spacer />
+         <v-btn
+@@ -18,7 +18,7 @@
+       <v-card-text class="tw-text-very-dark-gray">
+         <p class="tw-mb-4">
+           If someone accidentally sends you a When2meet link instead of a
+-          Timeful, you can convert it by following these steps:
++          OpenTime.date, you can convert it by following these steps:
+         </p>
+         <ol class="tw-mb-6 tw-list-decimal tw-pl-5">
+           <li>Go to your When2meet event link.</li>
+diff --git a/frontend/src/components/calendar_permission_dialogs/AppleCredentials.vue b/frontend/src/components/calendar_permission_dialogs/AppleCredentials.vue
+index 70738131..dfab4b6c 100644
+--- a/frontend/src/components/calendar_permission_dialogs/AppleCredentials.vue
++++ b/frontend/src/components/calendar_permission_dialogs/AppleCredentials.vue
+@@ -21,7 +21,7 @@
+           <span class="tw-font-medium tw-text-black"
+             >app-specific password</span
+           >
+-          to use with Timeful at
++          to use with OpenTime.date at
+           <a
+             href="https://appleid.apple.com/account/manage"
+             target="_blank"
+diff --git a/frontend/src/components/calendar_permission_dialogs/CreateAccount.vue b/frontend/src/components/calendar_permission_dialogs/CreateAccount.vue
+index 4ca22382..b6f40cb0 100644
+--- a/frontend/src/components/calendar_permission_dialogs/CreateAccount.vue
++++ b/frontend/src/components/calendar_permission_dialogs/CreateAccount.vue
+@@ -3,7 +3,7 @@
+     <div
+       class="tw-text-md tw-flex tw-flex-col tw-items-center tw-gap-2 tw-font-normal"
+     >
+-      Create a Timeful account to link your
++      Create a OpenTime.date account to link your
+       <div class="tw-flex tw-items-center tw-gap-1">
+         <v-img
+           class="-tw-mt-1 tw-flex-initial"
+@@ -36,7 +36,7 @@
+         <v-icon class="tw-mx-2 tw-text-green" size="16"
+           >mdi-check-circle</v-icon
+         >
+-        Timeful account created
++        OpenTime.date account created
+       </div>
+     </div>
+     <div class="tw-flex tw-items-center tw-gap-2">
+diff --git a/frontend/src/components/groups/NotSignedIn.vue b/frontend/src/components/groups/NotSignedIn.vue
+index ba922798..b5c969fd 100644
+--- a/frontend/src/components/groups/NotSignedIn.vue
++++ b/frontend/src/components/groups/NotSignedIn.vue
+@@ -24,7 +24,7 @@
+         >Join with Google Calendar</v-btn
+       >
+       <div class="tw-text-center tw-text-dark-gray">
+-        Already have a Timeful account?
++        Already have an OpenTime.date account?
+         <a @click="signIn" class="tw-underline">Sign in</a>
+       </div>
+ 
+diff --git a/frontend/src/components/schedule_overlap/ScheduleOverlap.vue b/frontend/src/components/schedule_overlap/ScheduleOverlap.vue
+index 0f82a80d..a156739a 100644
+--- a/frontend/src/components/schedule_overlap/ScheduleOverlap.vue
++++ b/frontend/src/components/schedule_overlap/ScheduleOverlap.vue
+@@ -3595,6 +3595,7 @@ export default {
+ 
+       const eventId = this.event.shortId ?? this.event._id
+ 
++      const details = `\n\nThis event was scheduled with OpenTime.date: ${window.location.origin}/e/${eventId}`
+       let url = ""
+       if (googleCalendar) {
+         // Format start and end date to be in the format required by gcal (remove -, :, and .000)
+@@ -3604,16 +3605,11 @@ export default {
+         // Construct Google Calendar event creation template url
+         url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
+           this.event.name
+-        )}&dates=${start}/${end}&details=${encodeURIComponent(
+-          "\n\nThis event was scheduled with Timeful: https://timeful.app/e/"
+-        )}${eventId}&ctz=${this.curTimezone.value}&add=${emailsString}`
++        )}&dates=${start}/${end}&details=${encodeURIComponent(details)}&ctz=${this.curTimezone.value}&add=${emailsString}`
+       } else {
+         url = `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodeURIComponent(
+           this.event.name
+-        )}&body=${encodeURIComponent(
+-          "\n\nThis event was scheduled with Timeful: https://timeful.app/e/" +
+-            eventId
+-        )}&startdt=${startDate.toISOString()}&enddt=${endDate.toISOString()}&location=${encodeURIComponent(
++        )}&body=${encodeURIComponent(details)}&startdt=${startDate.toISOString()}&enddt=${endDate.toISOString()}&location=${encodeURIComponent(
+           this.event.location || ""
+         )}&path=/calendar/action/compose&timezone=${this.curTimezone.value}`
+       }
+diff --git a/frontend/src/index.css b/frontend/src/index.css
+index b5c61c95..8db3fa53 100644
+--- a/frontend/src/index.css
++++ b/frontend/src/index.css
+@@ -1,3 +1,60 @@
+ @tailwind base;
+ @tailwind components;
+ @tailwind utilities;
++
++:root {
++  --opentime-surface: #fff;
++  --opentime-ink: #17231e;
++  --opentime-muted: #52635b;
++  --opentime-border: #dce4df;
++  --opentime-accent: #007f49;
++}
++
++.opentime-dark {
++  color-scheme: dark;
++  --opentime-surface: #1b2521;
++  --opentime-ink: #eef4f0;
++  --opentime-muted: #b6c6bd;
++  --opentime-border: #3b4a43;
++  --opentime-accent: #79dca2;
++  --opentime-wash: #121b17;
++}
++
++.opentime-dark .v-application {
++  background-color: var(--opentime-wash);
++  color: var(--opentime-ink);
++}
++.opentime-dark :is(.tw-bg-white, .tw-bg-white\/70) {
++  background-color: var(--opentime-surface) !important;
++}
++.opentime-dark :is(.tw-bg-light-gray, .tw-bg-off-white) {
++  background-color: var(--opentime-wash) !important;
++}
++.opentime-dark :is(.tw-bg-light-gray-stroke, .tw-bg-light-gray-stroke\/50) {
++  background-color: #2b3932 !important;
++}
++.opentime-dark :is(.tw-bg-pale-green, .tw-bg-ligher-green) {
++  background-color: #203e30 !important;
++}
++.opentime-dark .tw-border-light-gray-stroke {
++  border-color: var(--opentime-border) !important;
++}
++.opentime-dark .tw-text-black {
++  color: var(--opentime-ink) !important;
++}
++.opentime-dark :is(.tw-text-dark-gray, .tw-text-very-dark-gray) {
++  color: var(--opentime-muted) !important;
++}
++.opentime-dark
++  :is(.tw-text-green, .tw-text-dark-green, .tw-text-darkest-green) {
++  color: var(--opentime-accent) !important;
++}
++.opentime-dark .tw-text-blue {
++  color: #8cbfff !important;
++}
++.opentime-dark .tw-text-red {
++  color: #ff9191 !important;
++}
++.opentime-dark .tw-text-dark-yellow {
++  color: #f2cc76 !important;
++}
+diff --git a/frontend/src/plugins/vuetify.js b/frontend/src/plugins/vuetify.js
+index 14eccb9b..d85234b3 100644
+--- a/frontend/src/plugins/vuetify.js
++++ b/frontend/src/plugins/vuetify.js
+@@ -2,11 +2,21 @@ import Vue from "vue"
+ import Vuetify from "vuetify/lib"
+ import tailwind from "../../tailwind.config"
+ 
++import { getThemePreference } from "@/utils/theme_preference"
++
+ Vue.use(Vuetify)
+ 
++const dark = getThemePreference()
++document.documentElement.classList.toggle("opentime-dark", dark)
++
+ export default new Vuetify({
+   theme: {
++    dark,
+     themes: {
++      dark: {
++        primary: "#147648",
++        error: "#ff9191",
++      },
+       light: {
+         primary: tailwind.theme.colors.green,
+         error: tailwind.theme.colors.red,
+diff --git a/frontend/src/router/index.js b/frontend/src/router/index.js
+index 205f0795..58aa1866 100644
+--- a/frontend/src/router/index.js
++++ b/frontend/src/router/index.js
+@@ -62,6 +62,11 @@ const routes = [
+     name: "auth",
+     component: () => import("@/views/Auth.vue"),
+   },
++  {
++    path: "/about",
++    name: "about",
++    component: () => import("@/views/About.vue"),
++  },
+   {
+     path: "/privacy-policy",
+     name: "privacy-policy",
+diff --git a/frontend/src/utils/theme_preference.js b/frontend/src/utils/theme_preference.js
+new file mode 100644
+index 00000000..aff4ec48
+--- /dev/null
++++ b/frontend/src/utils/theme_preference.js
+@@ -0,0 +1,17 @@
++const key = "opentime-theme"
++
++export function getThemePreference() {
++  try {
++    return window.localStorage.getItem(key) === "dark"
++  } catch {
++    return false
++  }
++}
++
++export function setThemePreference(dark) {
++  try {
++    window.localStorage.setItem(key, dark ? "dark" : "light")
++  } catch {
++    // The theme still works for this visit when persistent storage is blocked.
++  }
++}
+diff --git a/frontend/src/views/About.vue b/frontend/src/views/About.vue
+new file mode 100644
+index 00000000..4ecddb1c
+--- /dev/null
++++ b/frontend/src/views/About.vue
+@@ -0,0 +1,102 @@
++<template>
++  <article class="opentime-about">
++    <span class="opentime-about__eyebrow">About this instance</span>
++    <h1>OpenTime.date</h1>
++    <p class="opentime-about__intro">
++      Find a time to meet without the back-and-forth. Create an availability
++      poll, share a link, and see where everyone's schedules overlap.
++    </p>
++    <section aria-labelledby="credits-heading">
++      <h2 id="credits-heading">Built on Timeful</h2>
++      <p>
++        OpenTime.date is an independently hosted and modified instance of
++        <a href="https://github.com/schej-it/timeful.app">Timeful</a> (formerly
++        Schej), the open-source scheduling app created by
++        <a href="https://github.com/jonyTF">Jonathan Liu</a> and built with its
++        contributors. The original project is available at
++        <a href="https://timeful.app">timeful.app</a>.
++      </p>
++      <p>
++        This version adds OpenTime.date branding and a dark theme, and retains
++        the original
++        <a href="https://github.com/GTNeill/timeful/blob/main/LICENSE"
++          >GNU Affero General Public License v3.0</a
++        >.
++      </p>
++      <ul>
++        <li>
++          <a href="https://github.com/GTNeill/timeful"
++            >Source code for OpenTime.date</a
++          >
++        </li>
++        <li>
++          <a href="https://github.com/schej-it/timeful.app"
++            >Original Timeful source code</a
++          >
++        </li>
++      </ul>
++    </section>
++    <section aria-labelledby="support-heading">
++      <h2 id="support-heading">Support this instance</h2>
++      <p>
++        <a
++          href="https://ko-fi.com/opentime"
++          target="_blank"
++          rel="noopener noreferrer"
++          >Buy me a coffee on Ko-fi</a
++        >
++        to support the operation of OpenTime.date.
++      </p>
++    </section>
++  </article>
++</template>
++
++<script>
++export default {
++  name: "About",
++  metaInfo: { title: "About - OpenTime.date" },
++}
++</script>
++
++<style scoped>
++.opentime-about {
++  max-width: 48rem;
++  margin: auto;
++  padding: clamp(40px, 8vw, 104px) 20px 56px;
++}
++.opentime-about__eyebrow {
++  color: var(--opentime-accent);
++  font-size: 0.82rem;
++  font-weight: 700;
++  letter-spacing: 0.12em;
++  text-transform: uppercase;
++}
++.opentime-about h1 {
++  font-size: clamp(2.4rem, 8vw, 4rem);
++  font-weight: 700;
++  letter-spacing: -0.06em;
++}
++.opentime-about h2 {
++  font-size: 1.35rem;
++  font-weight: 700;
++  margin-bottom: 8px;
++}
++.opentime-about p,
++.opentime-about li {
++  color: var(--opentime-muted);
++  line-height: 1.6;
++}
++.opentime-about__intro {
++  font-size: 1.2rem;
++}
++.opentime-about section {
++  border-top: 1px solid var(--opentime-border);
++  margin-top: 28px;
++  padding-top: 24px;
++}
++.opentime-about a {
++  color: var(--opentime-accent);
++  text-decoration: underline;
++  text-underline-offset: 3px;
++}
++</style>
+diff --git a/frontend/src/views/Event.vue b/frontend/src/views/Event.vue
+index 1c43936d..cd7a86ad 100644
+--- a/frontend/src/views/Event.vue
++++ b/frontend/src/views/Event.vue
+@@ -69,7 +69,7 @@
+           <v-card-text>
+             <p>
+               <span class="tw-font-bold"
+-                >You haven't filled out all pages of this Timeful.</span
++                >You haven't filled out all pages of this poll.</span
+               >
+               Availability for the pages you didn't visit won't be saved.
+             </p>
+@@ -316,7 +316,7 @@
+             href="https://forms.gle/A96i4TTWeKgH3P1W6"
+             target="_blank"
+           >
+-            Give feedback to Timeful team
++            Give feedback to the Timeful project
+           </v-btn>
+           <div
+             class="tw-w-full tw-border-t tw-border-solid tw-border-gray"
+@@ -325,10 +325,11 @@
+             class="tw-h-16"
+             block
+             text
+-            href="https://www.paypal.com/donate/?hosted_button_id=KWCH6LGJCP6E6"
++            href="https://ko-fi.com/opentime"
++            rel="noopener noreferrer"
+             target="_blank"
+           >
+-            Donate
++            Buy me a coffee
+           </v-btn>
+           <div
+             class="tw-w-full tw-border-t tw-border-solid tw-border-gray"
+@@ -630,7 +631,6 @@ export default {
+     ...mapActions(["showError", "showInfo", "getEvents"]),
+     ...mapMutations(["setAuthUser"]),
+ 
+-
+     /** Show choice dialog if not signed in, otherwise, immediately start editing availability */
+     addAvailability() {
+       if (!this.scheduleOverlapComponent) return
+@@ -731,7 +731,6 @@ export default {
+       processEvent(this.event)
+     },
+ 
+-
+     setAvailabilityAutomatically(calendarType = calendarTypes.GOOGLE) {
+       /* Prompts user to sign in when "set availability automatically" button clicked */
+       if (isWebview(navigator.userAgent)) {
+@@ -1808,7 +1807,7 @@ export default {
+         this.$nextTick(() => {
+           this.scheduleOverlapComponent = this.$refs.scheduleOverlap
+         })
+-        document.title = `${this.event.name} - Timeful`
++        document.title = `${this.event.name} - OpenTime.date`
+       }
+     },
+     scheduleOverlapComponent() {
+diff --git a/frontend/src/views/Home.vue b/frontend/src/views/Home.vue
+index 948c2d24..b0f83db0 100644
+--- a/frontend/src/views/Home.vue
++++ b/frontend/src/views/Home.vue
+@@ -44,7 +44,7 @@
+             @click="convertW2M"
+             class="tw-cursor-pointer tw-text-sm tw-font-normal tw-text-dark-gray tw-underline"
+           >
+-            Convert When2meet to Timeful
++            Convert When2meet to OpenTime.date
+           </div>
+           <div
+             @click="importTimeful"
+@@ -103,7 +103,7 @@ export default {
+   name: "Home",
+ 
+   metaInfo: {
+-    title: "Home - Timeful",
++    title: "Home - OpenTime.date",
+   },
+ 
+   components: {
+diff --git a/frontend/src/views/Landing.vue b/frontend/src/views/Landing.vue
+index 94a53c5f..9ca4bc43 100644
+--- a/frontend/src/views/Landing.vue
++++ b/frontend/src/views/Landing.vue
+@@ -6,13 +6,13 @@
+       <!-- Header -->
+       <div class="tw-mb-16 sm:tw-mb-28">
+         <div class="tw-flex tw-items-center tw-pt-5">
+-          <Logo type="timeful" />
++          <router-link :to="{ name: 'landing' }"><Logo /></router-link>
+ 
+           <v-spacer />
+ 
+           <LandingPageHeader>
+             <v-btn text @click="openHowItWorksDialog">How it works</v-btn>
+-            <v-btn text href="/blog">Blog</v-btn>
++            <v-btn text :to="{ name: 'about' }">About</v-btn>
+             <div v-if="authUser" class="tw-ml-2">
+               <AuthUserMenu />
+             </div>
+@@ -25,24 +25,10 @@
+         <div
+           class="tw-mb-6 tw-flex tw-max-w-[26rem] tw-flex-col tw-items-center sm:tw-w-[35rem] sm:tw-max-w-none"
+         >
+-          <a
+-            href="/blog/timeful-is-now-free/"
+-            class="tw-mb-3 tw-rounded-2xl tw-border tw-border-green/40 tw-bg-green/10 tw-px-4 tw-py-1.5 tw-text-center tw-text-sm tw-text-very-dark-gray hover:tw-bg-green/20"
+-          >
+-            🎉 Timeful is now completely free to use!
+-            <span class="tw-hidden md:tw-inline"
+-              >We got rid of the banner ads + our premium subscription tier.{{
+-                " "
+-              }}</span
+-            >
+-            <span class="tw-whitespace-nowrap tw-font-medium tw-text-green"
+-              >Read more on our blog →</span
+-            >
+-          </a>
+           <div
+             class="tw-mb-4 tw-flex tw-select-none tw-items-center tw-rounded-full tw-border tw-border-light-gray-stroke tw-bg-white/70 tw-px-2.5 tw-py-1.5 tw-text-sm tw-text-dark-gray"
+           >
+-            We're open source!
++            Powered by open-source Timeful
+             <github-button
+               v-once
+               class="-tw-mb-1 tw-ml-2"
+@@ -78,8 +64,8 @@
+                 >
+               </template>
+               <span
+-                >Timeful allows you to autofill your availability from Google
+-                Calendar,<br class="tw-hidden sm:tw-block" />
++                >OpenTime.date lets you to autofill your availability from
++                Google Calendar,<br class="tw-hidden sm:tw-block" />
+                 Outlook, Apple Calendar, or an ICS feed URL.</span
+               > </v-tooltip
+             >.
+@@ -190,7 +176,7 @@
+         <iframe
+           class="tw-h-full tw-w-full"
+           src="https://www.youtube.com/embed/vFkBC8BrkOk?si=pF64JAIyDhom_1do"
+-          title="Timeful demo"
++          title="Timeful demo from the upstream project"
+           frameborder="0"
+           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+           referrerpolicy="strict-origin-when-cross-origin"
+@@ -203,7 +189,7 @@
+     <div class="tw-flex tw-justify-center tw-bg-light-gray tw-py-12">
+       <div class="tw-mx-4 tw-max-w-3xl tw-flex-1 sm:tw-mx-16">
+         <div class="tw-text-center">
+-          <Header> People love us on Reddit! </Header>
++          <Header> What people say about Timeful </Header>
+           <div
+             class="tw-mt-8 tw-grid tw-grid-cols-1 tw-gap-4 sm:tw-grid-cols-2"
+           >
+@@ -267,8 +253,6 @@
+       </div>
+     </div>
+ 
+-    <Footer />
+-
+     <!-- Sign in dialog -->
+     <SignInDialog
+       v-model="signInDialog"
+@@ -316,7 +300,6 @@ import SignInDialog from "@/components/SignInDialog.vue"
+ import { calendarTypes } from "@/constants"
+ import HowItWorksDialog from "@/components/HowItWorksDialog.vue"
+ import { vueVimeoPlayer } from "vue-vimeo-player"
+-import Footer from "@/components/Footer.vue"
+ import PronunciationMenu from "@/components/PronunciationMenu.vue"
+ import { mapState, mapMutations } from "vuex"
+ import AuthUserMenu from "@/components/AuthUserMenu.vue"
+@@ -325,7 +308,7 @@ export default {
+   name: "Landing",
+ 
+   metaInfo: {
+-    title: "Timeful - Find a time to meet",
++    title: "OpenTime.date - Find a time to meet",
+   },
+ 
+   components: {
+@@ -341,7 +324,6 @@ export default {
+     SignInDialog,
+     HowItWorksDialog,
+     vueVimeoPlayer,
+-    Footer,
+     PronunciationMenu,
+     AuthUserMenu,
+   },
+@@ -351,15 +333,15 @@ export default {
+     newDialog: false,
+     githubSnackbar: true,
+     howItWorksSteps: [
+-      "Create a Timeful event",
+-      "Share the Timeful link with your group for them to fill out",
++      "Create an event",
++      "Share the event link with your group for them to fill out",
+       "See where everybody's availability overlaps!",
+     ],
+     faqs: [
+       {
+-        question: "Does Timeful support timezones?",
++        question: "Does OpenTime.date support timezones?",
+         answer:
+-          "Yes! Timeful automatically converts all times to the viewer's local timezone. There's also a timezone selector at the bottom of every meeting poll if you would like to manually change it.",
++          "Yes! OpenTime.date automatically converts all times to the viewer's local timezone. There's also a timezone selector at the bottom of every meeting poll if you would like to manually change it.",
+       },
+       {
+         question: "How many people can respond to an event?",
+@@ -367,12 +349,12 @@ export default {
+           "Unlimited! We've tested events with over 500+ responses and it works great.",
+       },
+       {
+-        question: "What calendars does Timeful integrate with?",
++        question: "What calendars does OpenTime.date integrate with?",
+         answer:
+-          "Timeful allows you to autofill your availability from your Google Calendar, Outlook, Apple Calendar, or an ICS feed URL. We are working on adding more calendar types soon!",
++          "OpenTime.date lets you to autofill your availability from your Google Calendar, Outlook, Apple Calendar, or an ICS feed URL. We are working on adding more calendar types soon!",
+       },
+       {
+-        question: "Is calendar access required in order to use Timeful?",
++        question: "Is calendar access required in order to use OpenTime.date?",
+         answer:
+           "Nope! You can manually input your availability, but we highly recommend allowing calendar access in order to view your calendar events while doing so.",
+       },
+@@ -387,7 +369,8 @@ export default {
+           'If you are signed in, simply click the "Edit availability" button. If you entered your availability as a guest, hover over your name and click the pencil icon next to it.',
+       },
+       {
+-        question: "How is Timeful different from Lettucemeet or When2meet?",
++        question:
++          "How is OpenTime.date different from Lettucemeet or When2meet?",
+         points: [
+           "Much better UI (web and mobile)",
+           "Seamless and working calendar integration",
+@@ -406,7 +389,7 @@ export default {
+       },
+       {
+         question: `How do I send reminders to people to fill out an event?`,
+-        answer: `Open the "Email Reminders" section when creating an event and input everybody's email address. Reminder emails will be sent the day of event creation, one day after, and three days after. <br><br>You will also receive an email once everybody has filled out the Timeful.`,
++        answer: `Open the "Email Reminders" section when creating an event and input everybody's email address. Reminder emails will be sent the day of event creation, one day after, and three days after. <br><br>You will also receive an email once everybody has filled out the poll.`,
+         authRequired: true,
+       },
+     ],
+diff --git a/frontend/src/views/PageNotFound.vue b/frontend/src/views/PageNotFound.vue
+index 944d1e96..6e1d6b8f 100644
+--- a/frontend/src/views/PageNotFound.vue
++++ b/frontend/src/views/PageNotFound.vue
+@@ -28,7 +28,7 @@ export default {
+   name: "PageNotFound",
+ 
+   metaInfo: {
+-    title: "Page not found - Timeful",
++    title: "Page not found - OpenTime.date",
+   },
+ 
+   computed: {
+diff --git a/frontend/src/views/PrivacyPolicy.vue b/frontend/src/views/PrivacyPolicy.vue
+index 2178f938..f292c680 100644
+--- a/frontend/src/views/PrivacyPolicy.vue
++++ b/frontend/src/views/PrivacyPolicy.vue
+@@ -1,9 +1,15 @@
+ <template>
+-  <iframe
+-    src="https://docs.google.com/document/d/1WfcSi7FkNACWsm31sUiIcgpqIWWJ0mMm7qqma_x0kIM/preview"
+-    style="width: 100%; height: 100%; position: absolute; left: 0"
+-    frameborder="0"
+-  ></iframe>
++  <section>
++    <p class="tw-mx-auto tw-max-w-6xl tw-px-4 tw-py-4">
++      Privacy documentation from the upstream Timeful project.
++    </p>
++    <iframe
++      src="https://docs.google.com/document/d/1WfcSi7FkNACWsm31sUiIcgpqIWWJ0mMm7qqma_x0kIM/preview"
++      title="Upstream Timeful privacy policy"
++      style="width: 100%; min-height: 70vh; display: block"
++      frameborder="0"
++    ></iframe>
++  </section>
+ </template>
+ 
+ <script>
+@@ -11,7 +17,7 @@ export default {
+   name: "PrivacyPolicy",
+ 
+   metaInfo: {
+-    title: "Privacy Policy - Timeful",
++    title: "Privacy Policy - OpenTime.date",
+   },
+ }
+ </script>
+diff --git a/frontend/src/views/Settings.vue b/frontend/src/views/Settings.vue
+index b6bfd65d..dae153d2 100644
+--- a/frontend/src/views/Settings.vue
++++ b/frontend/src/views/Settings.vue
+@@ -180,7 +180,7 @@ export default {
+   name: "Settings",
+ 
+   metaInfo: {
+-    title: "Settings - Timeful",
++    title: "Settings - OpenTime.date",
+   },
+ 
+   components: { CalendarAccounts },
+diff --git a/frontend/src/views/SignIn.vue b/frontend/src/views/SignIn.vue
+index 95e697fe..cfff0943 100644
+--- a/frontend/src/views/SignIn.vue
++++ b/frontend/src/views/SignIn.vue
+@@ -6,14 +6,7 @@
+       <!-- Logo -->
+       <div class="tw-mb-8 tw-flex tw-justify-center">
+         <router-link :to="{ name: 'landing' }">
+-          <v-img
+-            alt="Timeful Logo"
+-            class="shrink tw-cursor-pointer"
+-            contain
+-            src="@/assets/timeful_logo_with_text.png"
+-            transition="fade-transition"
+-            width="160"
+-          />
++          <Logo large />
+         </router-link>
+       </div>
+ 
+@@ -264,7 +257,9 @@ export default {
+ 
+   metaInfo() {
+     return {
+-      title: this.isSignUp ? "Sign Up - Timeful" : "Sign In - Timeful",
++      title: this.isSignUp
++        ? "Sign Up - OpenTime.date"
++        : "Sign In - OpenTime.date",
+     }
+   },
+ 
+diff --git a/server/main.go b/server/main.go
+index 3a7d7163..b2ed89ba 100644
+--- a/server/main.go
++++ b/server/main.go
+@@ -108,7 +108,7 @@ func main() {
+ 	// Cors
+ 	corsOrigins := os.Getenv("CORS_ORIGINS")
+ 	if corsOrigins == "" {
+-		corsOrigins = "https://www.schej.it,https://schej.it,https://www.timeful.app,https://timeful.app,http://localhost:8080"
++		corsOrigins = "https://www.schej.it,https://schej.it,https://www.timeful.app,https://timeful.app,https://opentime.date,http://localhost:8080"
+ 	}
+ 	router.Use(cors.New(cors.Config{
+ 		AllowOrigins:     strings.Split(corsOrigins, ","),
+@@ -233,7 +233,7 @@ func noRouteHandler() gin.HandlerFunc {
+ 			event := db.GetEventByEitherId(eventId)
+ 
+ 			if event != nil {
+-				title := fmt.Sprintf("%s - Timeful", event.Name)
++				title := fmt.Sprintf("%s - OpenTime.date", event.Name)
+ 				params["title"] = title
+ 				params["ogTitle"] = title
+ 
+diff --git a/server/utils/utils.go b/server/utils/utils.go
+index 5ccc18da..3a763d02 100644
+--- a/server/utils/utils.go
++++ b/server/utils/utils.go
+@@ -115,13 +115,13 @@ func PrintHttpResponse(resp *http.Response) {
+ 
+ // Returns the correct base url, based on whether we're on dev or prod
+ func GetBaseUrl() string {
+-	var baseUrl string
++	if baseURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_BASE_URL")), "/"); baseURL != "" {
++		return baseURL
++	}
+ 	if IsRelease() {
+-		baseUrl = "https://timeful.app"
+-	} else {
+-		baseUrl = "http://localhost:8080"
++		return "https://opentime.date"
+ 	}
+-	return baseUrl
++	return "http://localhost:8080"
+ }
+ 
+ // Returns the value of the first non nil pointer in `args`.
