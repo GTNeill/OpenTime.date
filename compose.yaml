@@ -19,6 +19,7 @@ services:
       target: builder
       args:
         VUE_APP_POSTHOG_API_KEY: ${VUE_APP_POSTHOG_API_KEY:-}
+        VUE_APP_GOATCOUNTER_ENDPOINT: ${VUE_APP_GOATCOUNTER_ENDPOINT:-}
         VUE_APP_GOOGLE_CLIENT_ID: ${CLIENT_ID:-}
         VUE_APP_MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
     volumes:

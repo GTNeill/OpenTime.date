@@ -230,6 +230,7 @@ import AuthUserMenu from "@/components/AuthUserMenu.vue"
 import SignInNotSupportedDialog from "@/components/SignInNotSupportedDialog.vue"
 import Footer from "@/components/Footer.vue"
 import { hasAnalyticsConsent } from "@/utils/cookie_utils"
+import { countGoatCounterPageView } from "@/plugins/goatcounter"
 import { setThemePreference } from "@/utils/theme_preference"
 import Logo from "@/components/Logo.vue"
 import isWebview from "is-ua-webview"
@@ -402,7 +403,8 @@ export default {
   watch: {
     $route: {
       immediate: true,
-      async handler() {
+      async handler(to, from) {
+        countGoatCounterPageView(to, from)
         if (this.$route.name) {
           this.$posthog?.capture("$pageview", { route: this.$route.name })
         }

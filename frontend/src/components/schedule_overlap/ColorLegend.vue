@@ -1,41 +1,19 @@
 <template>
-  <div class="tw-flex tw-flex-col tw-gap-1">
+  <div
+    class="availability-legend tw-flex"
+    :class="compact ? 'tw-flex-wrap tw-items-center tw-gap-x-3 tw-gap-y-1' : 'tw-flex-col tw-gap-1'"
+  >
     <div class="tw-text-sm tw-font-medium">Legend:</div>
-    <div class="tw-flex tw-items-center tw-gap-2">
+    <div
+      v-for="item in items"
+      :key="item.status"
+      class="tw-flex tw-items-center tw-gap-2"
+    >
       <div
         class="tw-h-4 tw-w-4 tw-rounded tw-border tw-border-gray"
-        :class="timedEditColors ? null : 'tw-bg-[#00994C77]'"
-        :style="
-          timedEditColors && {
-            backgroundColor: 'var(--poll-edit-available, #00994C77)',
-          }
-        "
+        :style="{ backgroundColor: swatchColor(item) }"
       ></div>
-      <span class="tw-text-sm">Available</span>
-    </div>
-    <div class="tw-flex tw-items-center tw-gap-2">
-      <div
-        class="tw-h-4 tw-w-4 tw-rounded tw-border tw-border-gray"
-        :class="timedEditColors ? null : 'tw-bg-yellow'"
-        :style="
-          timedEditColors && {
-            backgroundColor: 'var(--poll-edit-if-needed, #FFE8B8)',
-          }
-        "
-      ></div>
-      <span class="tw-text-sm">If needed</span>
-    </div>
-    <div class="tw-flex tw-items-center tw-gap-2">
-      <div
-        class="tw-h-4 tw-w-4 tw-rounded tw-border tw-border-gray"
-        :class="timedEditColors ? null : 'tw-bg-[#E523232D]'"
-        :style="
-          timedEditColors && {
-            backgroundColor: 'var(--poll-edit-unavailable, #E523232D)',
-          }
-        "
-      ></div>
-      <span class="tw-text-sm">Unavailable</span>
+      <span class="tw-text-sm">{{ item.label }}</span>
     </div>
   </div>
 </template>
@@ -45,6 +23,25 @@ export default {
   name: "ColorLegend",
   props: {
     timedEditColors: { type: Boolean, default: false },
+    alternateProfile: { type: Boolean, default: false },
+    compact: { type: Boolean, default: false },
+  },
+  data() {
+    return {
+      items: [
+        { status: "available", label: "Available", defaultColor: "#00994C77" },
+        { status: "if-needed", label: "If needed", defaultColor: "#FFE8B8" },
+        { status: "unavailable", label: "Unavailable", defaultColor: "#E523232D" },
+      ],
+    }
+  },
+  methods: {
+    swatchColor({ status, defaultColor }) {
+      if (this.alternateProfile) return `var(--availability-${status})`
+      if (!this.timedEditColors) return defaultColor
+      const fallback = status === "unavailable" ? "#E5232333" : defaultColor
+      return `var(--poll-edit-${status}, ${fallback})`
+    },
   },
 }
 </script>

@@ -36,6 +36,16 @@
         </li>
       </ul>
     </section>
+    <section aria-labelledby="maintainer-heading">
+      <h2 id="maintainer-heading">Maintained by tech by George</h2>
+      <p>
+        George Neill maintains this independent OpenTime.date instance through
+        tech by George.
+      </p>
+      <a class="opentime-about__maintainer-link" href="https://tech.gneill.net">
+        Visit tech by George
+      </a>
+    </section>
     <section aria-labelledby="support-heading">
       <h2 id="support-heading">Support this instance</h2>
       <p>
@@ -98,5 +108,22 @@ export default {
   color: var(--opentime-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.opentime-about a.opentime-about__maintainer-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px solid var(--opentime-accent);
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.opentime-about__maintainer-link:hover {
+  background: color-mix(in srgb, var(--opentime-accent) 12%, transparent);
+}
+.opentime-about__maintainer-link:focus-visible {
+  outline: 2px solid var(--opentime-accent);
+  outline-offset: 3px;
 }
 </style>

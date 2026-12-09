@@ -66,7 +66,7 @@
         any other app of information received from Google APIs will adhere to the
         <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
         including its Limited Use requirements. Google API data is not used for
-        advertising or sent to PostHog for usage analytics.
+        advertising or sent to our optional usage analytics providers.
       </p>
     </section>
 
@@ -96,6 +96,15 @@
         choice. Manage optional tracking in
         <router-link :to="{ name: 'cookie-settings' }">Cookie Preferences</router-link>.
         Analytics is off until you allow it in that browser.
+      </p>
+      <p>
+        When configured and allowed, <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>
+        counts page views by page type, such as “event” or “settings.” We do not
+        send full URLs, poll identifiers, page titles, or referrers. The request
+        does not send cookies or use analytics identifiers in your browser.
+        GoatCounter receives your IP address and browser information as part of
+        the connection; its hosted service says it does not store IP addresses
+        or full browser user-agent strings.
       </p>
       <p>
         When configured and allowed, PostHog counts views and feature use using

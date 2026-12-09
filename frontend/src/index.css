@@ -23,6 +23,40 @@
   --poll-edit-unavailable: #42292e;
 }
 
+[data-availability-profile="grayscale"] {
+  --availability-available: transparent;
+  --availability-if-needed: #b3b3b3;
+  --availability-unavailable: #4b4b4b;
+  --availability-overlay-border: #777;
+}
+.opentime-dark [data-availability-profile="grayscale"] {
+  --availability-if-needed: #606060;
+  --availability-unavailable: #050505;
+  --availability-overlay-border: #bdbdbd;
+}
+[data-availability-profile="blue"] {
+  --availability-available: transparent;
+  --availability-if-needed: #a1c4f0;
+  --availability-unavailable: #15427b;
+  --availability-overlay-border: #4877ae;
+}
+.opentime-dark [data-availability-profile="blue"] {
+  --availability-if-needed: #365d90;
+  --availability-unavailable: #071832;
+  --availability-overlay-border: #a1c4f0;
+}
+[data-availability-profile="green"] {
+  --availability-available: transparent;
+  --availability-if-needed: #a8d6b8;
+  --availability-unavailable: #145537;
+  --availability-overlay-border: #007f49;
+}
+.opentime-dark [data-availability-profile="green"] {
+  --availability-if-needed: #265e41;
+  --availability-unavailable: #07170e;
+  --availability-overlay-border: #79dca2;
+}
+
 .opentime-dark .v-application {
   background-color: var(--opentime-wash);
   color: var(--opentime-ink);

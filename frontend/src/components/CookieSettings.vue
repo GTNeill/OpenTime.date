@@ -14,9 +14,9 @@
     <div class="cookie-option">
       <h2>Optional usage analytics</h2>
       <p id="analytics-description">
-        When enabled and configured, PostHog counts page views and feature use.
-        Analytics are off until you allow them. This choice is saved only in
-        this browser.
+        When configured, GoatCounter counts page views and PostHog counts page
+        views and feature use. Analytics are off until you allow them. This
+        choice is saved only in this browser.
       </p>
       <v-checkbox
         id="allow-analytics"

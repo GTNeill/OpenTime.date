@@ -134,6 +134,19 @@ Create `server/.env` from the template (`server/.env.template`).
 
 See `server/.env.template` for the complete list.
 
+### Optional GoatCounter page views
+
+Set `VUE_APP_GOATCOUNTER_ENDPOINT` in the shell or the repository-root Compose
+`.env` to your public HTTPS counting endpoint (for example,
+`https://YOUR-SITE.goatcounter.com/count`), then run `docker compose up -d --build`.
+For a direct frontend build, set it in the shell or `frontend/.env.local` before
+building. For the root Dockerfile, pass it as a build argument. This value is
+public and is not an API key. If unset, no GoatCounter requests are sent.
+
+Counting is opt-in through Cookie Preferences and works independently of
+PostHog. If your reverse proxy sets a Content Security Policy, allow the
+GoatCounter origin in `connect-src`.
+
 ### Google OAuth Setup
 
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)

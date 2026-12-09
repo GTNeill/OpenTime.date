@@ -74,7 +74,10 @@
     <!-- Sub-calendar accounts -->
 
     <v-expand-transition>
-      <div v-if="hasSubCalendars && showSubCalendars" class="tw-space-y-2 tw-bg-[#EBF7EF] tw-py-2">
+      <div
+        v-if="hasSubCalendars && showSubCalendars"
+        class="sub-calendar-list tw-space-y-2 tw-rounded-md tw-px-2 tw-py-2 tw-text-black"
+      >
         <div
           v-for="(subCalendar, id) in account.subCalendars"
           :key="id"
@@ -82,13 +85,14 @@
         >
           <v-checkbox
             v-model="subCalendar.enabled"
+            :aria-label="subCalendar.name"
+            :color="$vuetify.theme.dark ? '#79dca2' : undefined"
             @change="(enabled) => toggleSubCalendarAccount(enabled, id)"
             class="-tw-mt-px"
             hide-details
           />
           <div
-            :class="!fillSpace ? 'tw-w-40' : ''"
-            class="tw-align-text-middle tw-ml-8 tw-inline-block tw-break-words tw-text-sm"
+            class="tw-min-w-0 tw-break-words tw-text-sm"
           >
             {{ subCalendar.name }}
           </div>
@@ -97,6 +101,17 @@
     </v-expand-transition>
   </div>
 </template>
+
+<style scoped>
+.sub-calendar-list {
+  background-color: #ebf7ef;
+}
+
+.opentime-dark .sub-calendar-list {
+  background-color: #26382f;
+  color: var(--opentime-ink);
+}
+</style>
 
 <script>
 import { mapState, mapActions } from "vuex"

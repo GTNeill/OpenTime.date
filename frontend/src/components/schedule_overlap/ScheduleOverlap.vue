@@ -6,11 +6,35 @@
         canHoverCalendarEventTitle ? hoveredCalendarEventTitle : ''
       "
     >
-      <div class="tw-select-none tw-py-4" style="-webkit-touch-callout: none">
+      <div
+        class="tw-select-none tw-py-4"
+        :data-availability-profile="activeAvailabilityProfile"
+        style="-webkit-touch-callout: none"
+      >
         <div
-          v-if="canUseSundayWeek || canToggleCalendarEventTitles"
-          class="tw-mb-2 tw-flex tw-flex-wrap tw-justify-end tw-gap-2 tw-px-4"
+          v-if="
+            canUseAvailabilityProfiles ||
+            canUseSundayWeek ||
+            canToggleCalendarEventTitles
+          "
+          class="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 tw-px-4"
         >
+          <label
+            v-if="canUseAvailabilityProfiles"
+            class="tw-mr-auto tw-flex tw-items-center tw-gap-2 tw-text-xs tw-font-medium"
+          >
+            Availability colors
+            <select
+              v-model="availabilityProfile"
+              class="availability-profile-select"
+              title="Choose the colors for individual availability. Group heatmaps stay the same."
+            >
+              <option value="stoplight">Stop Light</option>
+              <option value="grayscale">Black &amp; white</option>
+              <option value="blue">Shades of blue</option>
+              <option value="green">Shades of green</option>
+            </select>
+          </label>
           <v-btn
             v-if="canUseSundayWeek"
             outlined
@@ -36,6 +60,12 @@
             {{ showCalendarEventTitles ? "Hide event titles" : "Show event titles" }}
           </v-btn>
         </div>
+        <ColorLegend
+          v-if="showProfilePreviewLegend"
+          class="tw-mb-2 tw-px-4"
+          alternate-profile
+          compact
+        />
         <div class="tw-flex tw-flex-col sm:tw-flex-row">
           <div
             class="tw-flex tw-grow tw-pl-4"
@@ -92,9 +122,10 @@
                       class="timeslot tw-aspect-square tw-flex tw-items-center tw-justify-center tw-text-sm sm:tw-text-base"
                       :class="dayTimeslotClassStyle[i].class"
                       :style="dayTimeslotClassStyle[i].style"
+                      :aria-current="day.date && isToday(day.dateObject) ? 'date' : null"
                       v-on="dayTimeslotVon[i]"
                     >
-                      {{ day.date }}
+                      <span class="calendar-date-number">{{ day.date }}</span>
                     </div>
                   </div>
                   <ZigZag
@@ -242,8 +273,10 @@
                       <div
                         :key="i"
                         class="tw-min-w-0 tw-flex-1 tw-bg-white"
+                        :aria-current="isToday(day.displayDate) ? 'date' : null"
                         :class="
                           usingSundayWeek && day.pollDayIndex == null &&
+                          !isToday(day.displayDate) &&
                           'tw-opacity-60'
                         "
                       >
@@ -255,7 +288,7 @@
                             {{ day.dateString }}
                           </div>
                           <div class="tw-text-base tw-capitalize sm:tw-text-lg">
-                            {{ day.dayText }}
+                            <span class="calendar-weekday">{{ day.dayText }}</span>
                           </div>
                           <div
                             v-if="usingSundayWeek && day.pollDayIndex == null"
@@ -481,9 +514,16 @@
                                 <div
                                   class="tw-h-full tw-w-full tw-border-2"
                                   :class="
-                                    timeBlock.type === 'available'
+                                    usesShadedAvailability
+                                      ? 'availability-profile-overlay'
+                                      : timeBlock.type === 'available'
                                       ? 'overlay-avail-shadow-green tw-border-[#00994CB3] tw-bg-[#00994C66]'
                                       : 'overlay-avail-shadow-yellow tw-border-[#997700CC] tw-bg-[#FFE8B8B3]'
+                                  "
+                                  :style="
+                                    usesShadedAvailability && {
+                                      backgroundColor: `var(--availability-${timeBlock.type === 'available' ? 'available' : 'if-needed'})`,
+                                    }
                                   "
                                 ></div>
                               </div>
@@ -702,8 +742,12 @@
                     v-if="!isGroup && !isPhone"
                     class="tw-w-full"
                     v-model="availabilityType"
+                    :alternate-profile="usesShadedAvailability"
                   />
-                  <ColorLegend :timed-edit-colors="useTimedEditColors" />
+                  <ColorLegend
+                    :timed-edit-colors="useTimedEditColors"
+                    :alternate-profile="usesShadedAvailability"
+                  />
                 </div>
                 <!-- User's calendar accounts -->
                 <CalendarAccounts
@@ -956,6 +1000,7 @@
                 <AvailabilityTypeToggle
                   class="tw-w-full"
                   v-model="availabilityType"
+                  :alternate-profile="usesShadedAvailability"
                 />
               </div>
             </div>
@@ -1035,9 +1080,35 @@
 </template>
 
 <style scoped>
+.availability-profile-select {
+  appearance: auto;
+  min-height: 28px;
+  padding: 1px 4px;
+  color: var(--opentime-ink);
+  background: var(--opentime-surface);
+  border: 1px solid var(--opentime-border);
+  border-radius: 4px;
+  font: inherit;
+}
+
+.availability-profile-overlay {
+  border-color: var(--availability-overlay-border);
+}
+
 .sunday-week-toggle[aria-pressed="true"] {
   color: var(--opentime-accent);
   background-color: color-mix(in srgb, var(--opentime-accent) 12%, transparent);
+}
+
+[aria-current="date"] > .calendar-date-number,
+[aria-current="date"] .calendar-weekday {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border-radius: 999px;
+  background-color: var(--opentime-accent);
+  color: var(--opentime-surface);
+  font-weight: 600;
 }
 
 .animate-bg-color {
@@ -1203,6 +1274,8 @@ export default {
           ? false
           : localStorage["showEditOptions"] == "true",
       availabilityType: availabilityTypes.AVAILABLE, // The current availability type
+      availabilityProfile:
+        localStorage.getItem("opentimeAvailabilityProfile") || "stoplight",
       overlayAvailability: false, // Whether to overlay everyone's availability when editing
       bufferTime: calendarOptionsDefaults.bufferTime, // Set in mounted()
       workingHours: calendarOptionsDefaults.workingHours, // Set in mounted()
@@ -1244,6 +1317,7 @@ export default {
       showCalendarEventTitles: true,
       showSundayWeek: false,
       startCalendarOnMonday: prefersStartOnMonday(),
+      calendarNow: Date.now(),
 
       /* Dialogs */
       deleteAvailabilityDialog: false,
@@ -1434,6 +1508,43 @@ export default {
         !this.overlayAvailability
       )
     },
+    canUseAvailabilityProfiles() {
+      return (
+        !this.isGroup &&
+        !this.isSignUp &&
+        !this.calendarOnly &&
+        !this.sampleCalendarEventsByDay &&
+        this.state !== this.states.SET_SPECIFIC_TIMES
+      )
+    },
+    activeAvailabilityProfile() {
+      if (
+        this.canUseAvailabilityProfiles &&
+        ["grayscale", "blue", "green"].includes(this.availabilityProfile)
+      ) {
+        return this.availabilityProfile
+      }
+      return "stoplight"
+    },
+    usesShadedAvailability() {
+      return this.activeAvailabilityProfile !== "stoplight"
+    },
+    showProfilePreviewLegend() {
+      return (
+        this.usesShadedAvailability &&
+        (this.state === this.states.SINGLE_AVAILABILITY ||
+          (this.defaultState === this.states.HEATMAP && this.singleHeatmapRespondent))
+      )
+    },
+    singleHeatmapRespondent() {
+      if (this.state === this.states.HEATMAP && this.respondents.length === 1) {
+        return this.respondents[0]._id
+      }
+      if (this.state === this.states.SUBSET_AVAILABILITY && this.curRespondents.length === 1) {
+        return this.curRespondents[0]
+      }
+      return null
+    },
     /** [SPECIFIC TO GROUPS] Returns an object mapping user ids to their calendar events separated by the day they occur on */
     groupCalendarEventsByDay() {
       if (this.event.type !== eventTypes.GROUP) return {}
@@ -1538,6 +1649,11 @@ export default {
     dayOffset() {
       return Math.floor((this.event.startTime - this.timezoneOffset / 60) / 24)
     },
+    todayKey() {
+      const now = new Date(this.calendarNow)
+      const offset = getTimezoneOffsetForDate(this.curTimezone, now)
+      return getISODateString(this.calendarNow - offset * 60000, true)
+    },
     /** Returns all the days that are encompassed by startDate and endDate */
     allDays() {
       const days = []
@@ -1546,33 +1662,24 @@ export default {
       const getDateString = (date) => {
         let dateString = ""
         let dayString = ""
-        const offsetDate = new Date(date)
-        if (this.isSpecificTimes) {
-          offsetDate.setTime(
-            offsetDate.getTime() - this.timezoneOffset * 60 * 1000
-          )
-        } else {
-          offsetDate.setDate(offsetDate.getDate() + this.dayOffset)
-        }
-        if (this.isSpecificDates) {
-          dateString = `${
-            this.months[offsetDate.getUTCMonth()]
-          } ${offsetDate.getUTCDate()}`
-          dayString = this.daysOfWeek[offsetDate.getUTCDay()]
-        } else if (this.isGroup || this.isWeekly) {
-          const tmpDate = dateToDowDate(
+        let displayDate = this.isSpecificTimes
+          ? new Date(date.getTime() - this.timezoneOffset * 60000)
+          : getDateDayOffset(date, this.dayOffset)
+        if (this.isGroup || this.isWeekly) {
+          displayDate = dateToDowDate(
             this.event.dates,
-            offsetDate,
+            displayDate,
             this.weekOffset,
             true
           )
-
-          dateString = `${
-            this.months[tmpDate.getUTCMonth()]
-          } ${tmpDate.getUTCDate()}`
-          dayString = this.daysOfWeek[tmpDate.getUTCDay()]
         }
-        return { dateString, dayString }
+        if (this.isSpecificDates || this.isGroup || this.isWeekly) {
+          dateString = `${
+            this.months[displayDate.getUTCMonth()]
+          } ${displayDate.getUTCDate()}`
+          dayString = this.daysOfWeek[displayDate.getUTCDay()]
+        }
+        return { dateString, dayText: dayString, displayDate }
       }
 
       if (
@@ -1584,10 +1691,8 @@ export default {
           this.event.dates,
           this.curTimezone
         )) {
-          const { dayString, dateString } = getDateString(day.dateObject)
           days.push({
-            dayText: dayString,
-            dateString,
+            ...getDateString(day.dateObject),
             dateObject: day.dateObject,
             isConsecutive: day.isConsecutive,
           })
@@ -1599,10 +1704,8 @@ export default {
         const date = new Date(this.event.dates[i])
         datesSoFar.add(date.getTime())
 
-        const { dayString, dateString } = getDateString(date)
         days.push({
-          dayText: dayString,
-          dateString,
+          ...getDateString(date),
           dateObject: date,
         })
       }
@@ -1631,10 +1734,8 @@ export default {
           if (!datesSoFar.has(nextDate.getTime())) {
             datesSoFar.add(nextDate.getTime())
 
-            const { dayString, dateString } = getDateString(nextDate)
             days.splice(dayIndex + 1, 0, {
-              dayText: dayString,
-              dateString,
+              ...getDateString(nextDate),
               dateObject: nextDate,
               excludeTimes: true,
             })
@@ -1686,6 +1787,7 @@ export default {
       if (this.usingSundayWeek) {
         return (this.sundayPages[this.page] ?? []).map((day) => ({
           ...day,
+          displayDate: day.localDate,
           dayText: this.daysOfWeek[day.localDate.getUTCDay()],
           dateString: `${this.months[day.localDate.getUTCMonth()]} ${day.localDate.getUTCDate()}`,
         }))
@@ -2186,34 +2288,13 @@ export default {
 
     // Hint stuff
     hintText() {
-      if (this.isPhone) {
-        switch (this.state) {
-          case this.isGroup && this.states.EDIT_AVAILABILITY:
-            return "Toggle which calendars are used. Tap and drag to edit your availability."
-          case this.states.EDIT_AVAILABILITY:
-            const daysOrTimes = this.event.daysOnly ? "days" : "times"
-            if (this.availabilityType === availabilityTypes.IF_NEEDED) {
-              return `Tap and drag to add your "if needed" ${daysOrTimes} in yellow.`
-            }
-            return `Tap and drag to add your "available" ${daysOrTimes} in green.`
-          case this.states.SCHEDULE_EVENT:
-            return "Tap and drag on the calendar to schedule a Google Calendar event during those times."
-          default:
-            return ""
-        }
-      }
-
       switch (this.state) {
-        case this.isGroup && this.states.EDIT_AVAILABILITY:
-          return "Toggle which calendars are used. Click and drag to edit your availability."
         case this.states.EDIT_AVAILABILITY:
-          const daysOrTimes = this.event.daysOnly ? "days" : "times"
-          if (this.availabilityType === availabilityTypes.IF_NEEDED) {
-            return `Click and drag to add your "if needed" ${daysOrTimes} in yellow.`
-          }
-          return `Click and drag to add your "available" ${daysOrTimes} in green.`
+          return "Click and drag to toggle Available/Unavailable times."
         case this.states.SCHEDULE_EVENT:
-          return "Click and drag on the calendar to schedule a Google Calendar event during those times."
+          return this.isPhone
+            ? "Tap and drag on the calendar to schedule a Google Calendar event during those times."
+            : "Click and drag on the calendar to schedule a Google Calendar event during those times."
         default:
           return ""
       }
@@ -2411,6 +2492,10 @@ export default {
     },
   },
   methods: {
+    isToday(displayDate) {
+      return !this.sampleCalendarEventsByDay &&
+        displayDate && getISODateString(displayDate, true) === this.todayKey
+    },
     ...mapMutations(["setAuthUser"]),
     ...mapActions(["showInfo", "showError"]),
 
@@ -3178,6 +3263,9 @@ export default {
         // Dashed border for currently selected timeslot
         classStyle.class +=
           "tw-border tw-border-dashed tw-border-black tw-z-10 "
+        if (this.usesShadedAvailability) {
+          classStyle.style.borderColor = "var(--availability-overlay-border)"
+        }
       } else {
         // Normal border
         if (date) {
@@ -3237,13 +3325,13 @@ export default {
       }
 
       if (this.useTimedEditColors) {
-        if (classStyle.style.backgroundColor === "#E5232333") {
+        if (classStyle.class.includes("tw-bg-yellow ")) {
+          classStyle.class = classStyle.class.replace("tw-bg-yellow ", "")
+          classStyle.style.backgroundColor = "var(--poll-edit-if-needed, #FFE8B8)"
+        } else if (classStyle.style.backgroundColor === "#E5232333") {
           classStyle.style.backgroundColor = "var(--poll-edit-unavailable, #E5232333)"
         } else if (classStyle.style.backgroundColor === "#00994C77") {
           classStyle.style.backgroundColor = "var(--poll-edit-available, #00994C77)"
-        } else if (classStyle.class.includes("tw-bg-yellow ")) {
-          classStyle.class = classStyle.class.replace("tw-bg-yellow ", "")
-          classStyle.style.backgroundColor = "var(--poll-edit-if-needed, #FFE8B8)"
         }
       }
 
@@ -3263,6 +3351,15 @@ export default {
       if (this.isSignUp) {
         c += "tw-bg-light-gray "
         return { class: c, style: s }
+      }
+
+      if (this.usesShadedAvailability) {
+        const status = this.getShadedAvailabilityStatus(date, row, col, timeslotRespondents)
+        if (status) {
+          s.backgroundColor = `var(--availability-${status})`
+          if (status === "unavailable") c += "tw-text-white "
+          return { class: c, style: s }
+        }
       }
 
       if (
@@ -3438,6 +3535,36 @@ export default {
 
       return { class: c, style: s }
     },
+    getShadedAvailabilityStatus(date, row, col, timeslotRespondents) {
+      const timestamp = date.getTime()
+      if (
+        this.state === this.states.EDIT_AVAILABILITY &&
+        !this.overlayAvailability
+      ) {
+        if (this.inDragRange(row, col)) {
+          if (this.dragType === this.DRAG_TYPES.ADD) {
+            return this.availabilityType === availabilityTypes.IF_NEEDED
+              ? "if-needed"
+              : "available"
+          }
+          return "unavailable"
+        }
+        if (this.availability.has(timestamp)) return "available"
+        return this.ifNeeded.has(timestamp) ? "if-needed" : "unavailable"
+      }
+
+      let respondent
+      if (this.state === this.states.SINGLE_AVAILABILITY) {
+        respondent = this.curRespondent
+      } else if (this.defaultState === this.states.HEATMAP) {
+        respondent = this.singleHeatmapRespondent
+      }
+      if (!respondent) return null // Leave aggregate heatmaps and Best Times unchanged.
+      if (!timeslotRespondents.has(respondent)) return "unavailable"
+      return this.parsedResponses[respondent]?.ifNeeded?.has(timestamp)
+        ? "if-needed"
+        : "available"
+    },
     getDayTimeslotClassStyle(date, i) {
       const row = Math.floor(i / 7)
       const col = i % 7
@@ -3452,7 +3579,7 @@ export default {
 
         const backgroundColor = classStyle.style.backgroundColor
         if (
-          backgroundColor &&
+          backgroundColor?.startsWith("#") &&
           lightOrDark(removeTransparencyFromHex(backgroundColor)) === "dark"
         ) {
           classStyle.class += "tw-text-white "
@@ -3485,6 +3612,9 @@ export default {
         // Dashed border for currently selected timeslot
         classStyle.class +=
           "tw-outline-2 tw-outline-dashed tw-outline-black tw-z-10 "
+        if (this.usesShadedAvailability) {
+          classStyle.style.outlineColor = "var(--availability-overlay-border)"
+        }
       } else {
         // Normal border
         if (col === 0) classStyle.class += "tw-border-l tw-border-l-gray "
@@ -4606,6 +4736,9 @@ export default {
     },
   },
   watch: {
+    availabilityProfile(profile) {
+      localStorage.setItem("opentimeAvailabilityProfile", profile)
+    },
     availability() {
       if (this.state === this.states.EDIT_AVAILABILITY) {
         this.unsavedChanges = true
@@ -4764,6 +4897,10 @@ export default {
     addEventListener("click", this.deselectRespondents)
   },
   mounted() {
+    this._calendarClock = setInterval(() => {
+      this.calendarNow = Date.now()
+    }, 60000)
+
     // Get query parameters from URL
     const urlParams = new URLSearchParams(window.location.search)
 
@@ -4848,6 +4985,7 @@ export default {
     this.resetSignUpForm()
   },
   beforeDestroy() {
+    clearInterval(this._calendarClock)
     removeEventListener("click", this.deselectRespondents)
     removeEventListener("resize", this.onResize)
     removeEventListener("scroll", this.onScroll)
