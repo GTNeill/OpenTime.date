@@ -1,0 +1,5 @@
+[
+  { "path": "/", "name": "landing" },
+  { "path": "/about", "name": "about" },
+  { "path": "/privacy-policy", "name": "privacy-policy" }
+]

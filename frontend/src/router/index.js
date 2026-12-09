@@ -1,16 +1,22 @@
 import Vue from "vue"
 import VueRouter from "vue-router"
 import Landing from "@/views/Landing"
+import publicPages from "./publicPages.json"
 import { get } from "@/utils"
 
 Vue.use(VueRouter)
 
+const publicPageComponents = {
+  landing: Landing,
+  about: () => import("@/views/About.vue"),
+  "privacy-policy": () => import("@/views/PrivacyPolicy.vue"),
+}
+
 const routes = [
-  {
-    path: "/",
-    name: "landing",
-    component: Landing,
-  },
+  ...publicPages.map((page) => ({
+    ...page,
+    component: publicPageComponents[page.name],
+  })),
   {
     path: "/home",
     name: "home",
@@ -61,16 +67,6 @@ const routes = [
     path: "/auth",
     name: "auth",
     component: () => import("@/views/Auth.vue"),
-  },
-  {
-    path: "/about",
-    name: "about",
-    component: () => import("@/views/About.vue"),
-  },
-  {
-    path: "/privacy-policy",
-    name: "privacy-policy",
-    component: () => import("@/views/PrivacyPolicy.vue"),
   },
   {
     path: "/cookie-settings",

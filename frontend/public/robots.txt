@@ -2,3 +2,5 @@ User-agent: *
 Disallow: /e/
 Disallow: /s/
 Disallow: /g/
+
+Sitemap: https://opentime.date/sitemap.xml
