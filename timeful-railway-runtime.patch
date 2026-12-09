@@ -1,0 +1,245 @@
+diff --git a/DEPLOYMENT.md b/DEPLOYMENT.md
+index 84c430f1..0d918e7b 100644
+--- a/DEPLOYMENT.md
++++ b/DEPLOYMENT.md
+@@ -1,14 +1,38 @@
+ # Timeful Deployment Guide
+ 
+-Production deployment using Docker Compose behind a Caddy reverse proxy.
++Deploy on Railway with a single web service and a separate MongoDB service, or on your own server with Docker Compose and Caddy.
+ 
+-## Prerequisites
++## Railway
++
++1. In the Railway project and environment that will run Timeful, add a [MongoDB service](https://docs.railway.com/databases/mongodb) if you don't already have one. If you are redeploying, keep the existing database and its volume. Timeful uses the `schej-it` database.
++2. Connect a **web service** to this GitHub repository and the branch containing the root `Dockerfile`. Leave **Root Directory** at the repository root (blank or `/`). Clear any custom build/start commands, alternate Dockerfile path (`RAILWAY_DOCKERFILE_PATH`), or old config file override. Railway detects the root `Dockerfile`; it bundles Vue and Go into one image and uses the image's default start command. No separate frontend service, shared assets volume, or Caddy service is needed.
++3. Add these variables to the **Timeful web service**, not MongoDB:
++
++   | Variable | Value |
++   | --- | --- |
++   | `MONGODB_URI` | `${{MongoDB.MONGO_URL}}` (replace `MongoDB` with your database service's exact name if different). Use its private URL, not `MONGO_PUBLIC_URL`. |
++   | `SESSION_SECRET` | `openssl rand -base64 32` for a fresh deployment. Keep your existing value if redeploying. |
++   | `ENCRYPTION_KEY` | `openssl rand -base64 24` for a fresh deployment (32 ASCII bytes). Keep your existing key to retain access to encrypted data. |
++   | `CLIENT_ID` | The Google Web OAuth client ID. |
++   | `CLIENT_SECRET` | The Google Web OAuth client secret. Set it only as a Railway variable, never in Git or as a Docker build argument. |
++   | `VUE_APP_GOOGLE_CLIENT_ID` | `${{CLIENT_ID}}` (same-service reference). The frontend needs this public ID at build time. |
++   | `CORS_ORIGINS` | Your exact public origin, e.g. `https://your-app.up.railway.app`, with no trailing slash or path. Use comma-separated origins if needed. |
++
++   For optional Outlook sign-in, also set `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, and `VUE_APP_MICROSOFT_CLIENT_ID=${{MICROSOFT_CLIENT_ID}}`. Rebuild after changing any `VUE_APP_*` variable; the values are embedded in the browser bundle. Railway injects `PORT` automatically; remove obsolete `PORT` overrides or fixed target ports left over from earlier attempts. No `server/.env` file is needed on Railway.
++4. In the web service's **Settings → Networking**, generate a public domain (or add your custom one) and let it use the app's `PORT`. If you need to enter an explicit target port, set both the target port and the service's `PORT` variable to `3002`. Under **Settings → Deploy**, set **Healthcheck Path** to `/api/health`. The endpoint returns `200` only when the frontend is present and MongoDB is reachable.
++5. Register `https://<your-public-domain>/auth` as an authorized **redirect URI** in the Google OAuth Web client. Deploy the staged changes, then check `https://<your-public-domain>/api/health` for `{"status":"ok"}` and open the homepage.
++
++**Troubleshooting:** If the build logs don't show the root Dockerfile, verify the deployed branch and root directory. If the deployment waits on health checks, check the deployment logs for a missing or short `SESSION_SECRET`, then verify the MongoDB service and its `MONGO_URL` reference. If the homepage works but Google says `redirect_uri_mismatch`, verify the domain and `/auth` path in your Google settings. If the sign-in URL is missing a client ID, verify `VUE_APP_GOOGLE_CLIENT_ID` and rebuild.
++
++## Docker Compose
++
++### Prerequisites
+ 
+ - Docker and Docker Compose
+ - Caddy on the host (for reverse proxy + automatic HTTPS, although you can use any reverse proxy)
+ - Domain with DNS pointing to your server
+ 
+-## Quick Start
++### Quick Start
+ 
+ ```bash
+ # 1. Clone the repository
+@@ -17,10 +41,10 @@ cd timeful.app
+ 
+ # 2. Create server environment file
+ cp server/.env.template server/.env
+-# Edit server/.env with your values (see Configuration below)
++# Edit server/.env with your values and remove unused lines with ? placeholders.
+ 
+ # 3. Build and start services
+-docker compose up -d --build
++docker compose --env-file server/.env up -d --build
+ 
+ # 4. Configure Caddy
+ sudo cp Caddyfile.example /etc/caddy/Caddyfile
+@@ -28,7 +52,7 @@ sudo cp Caddyfile.example /etc/caddy/Caddyfile
+ sudo systemctl reload caddy
+ ```
+ 
+-## Services
++### Services
+ 
+ | Service    | Description                             | Port           |
+ | ---------- | --------------------------------------- | -------------- |
+@@ -36,7 +60,7 @@ sudo systemctl reload caddy
+ | `frontend` | Vue.js build (outputs to shared volume) | N/A            |
+ | `server`   | Go backend                              | 127.0.0.1:3002 |
+ 
+-## Caddy
++### Caddy
+ 
+ The example Caddyfile proxies all traffic to the Go backend on port 3002. Caddy handles:
+ 
+@@ -48,18 +72,18 @@ The example Caddyfile proxies all traffic to the Go backend on port 3002. Caddy
+ 
+ Edit `/etc/caddy/Caddyfile` with your domain before reloading.
+ 
+-## Commands
++### Commands
+ 
+ ```bash
+-docker compose up -d              # Start services
++docker compose --env-file server/.env up -d        # Start services
+ docker compose logs -f            # View logs
+ docker compose logs -f server     # View specific service logs
+-docker compose up -d --build      # Rebuild after code changes
++docker compose --env-file server/.env up -d --build  # Rebuild after code changes
+ docker compose down               # Stop services
+ docker compose down -v            # Stop and remove volumes (deletes data!)
+ ```
+ 
+-## Data & Backup
++### Data & Backup
+ 
+ Data is persisted in Docker volumes: `mongo_data`, `frontend_dist`, `server_logs`.
+ 
+@@ -73,7 +97,7 @@ docker compose cp ./backup.archive mongo:/data/db/backup.archive
+ docker compose exec mongo mongorestore --drop --db=schej-it --archive=/data/db/backup.archive
+ ```
+ 
+-## Troubleshooting
++### Troubleshooting
+ 
+ ```bash
+ # Container won't start
+@@ -103,7 +127,7 @@ Create `server/.env` from the template (`server/.env.template`).
+ | ---------------- | --------------------------------------------------------------------------- |
+ | `CLIENT_ID`      | Google OAuth client ID                                                      |
+ | `CLIENT_SECRET`  | Google OAuth client secret                                                  |
+-| `ENCRYPTION_KEY` | Key for encrypting sensitive data (generate with `openssl rand -base64 32`) |
++| `ENCRYPTION_KEY` | Raw 32-byte key for encrypting sensitive data (generate with `openssl rand -base64 24`) |
+ | `SESSION_SECRET` | Session cookie encryption key (generate with `openssl rand -base64 32`)     |
+ 
+ #### Optional — Additional Calendars
+@@ -144,6 +168,6 @@ See `server/.env.template` for the complete list.
+    - Admin SDK API (Directory)
+ 4. Create OAuth 2.0 credentials (Web application type)
+ 5. Add authorized redirect URIs:
+-   - `https://yourdomain.com/api/auth/callback`
+-   - `http://localhost:3002/api/auth/callback` (for development)
++   - `https://yourdomain.com/auth`
++   - `http://localhost:8080/auth` (Vue development server) or `http://localhost:3002/auth` (if using the built frontend served by Go)
+ 6. Copy the Client ID and Client Secret to your `.env`
+diff --git a/compose.yaml b/compose.yaml
+index 98fc5438..94eaf21d 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -27,7 +27,7 @@ services:
+       [
+         "sh",
+         "-c",
+-        "rm -rf /app/dist/* && cp -r /build/* /app/dist/ && echo 'Frontend assets copied' && tail -f /dev/null",
++        "rm -rf /app/dist/* && cp -r /build/. /app/dist/ && echo 'Frontend assets copied'",
+       ]
+ 
+   server:
+@@ -48,7 +48,7 @@ services:
+       mongo:
+         condition: service_healthy
+       frontend:
+-        condition: service_started
++        condition: service_completed_successfully
+     healthcheck:
+       test:
+         ["CMD", "wget", "-q", "--spider", "http://localhost:3002/api/health"]
+diff --git a/server/db/init.go b/server/db/init.go
+index 3b955707..ddf544ba 100644
+--- a/server/db/init.go
++++ b/server/db/init.go
+@@ -33,10 +33,11 @@ func Init() func() {
+ 		mongoURI = "mongodb://localhost"
+ 	}
+ 
+-	Client, err := mongo.Connect(ctx, options.Client().ApplyURI(mongoURI))
++	client, err := mongo.Connect(ctx, options.Client().ApplyURI(mongoURI))
+ 	if err != nil {
+ 		logger.StdErr.Panicln(err)
+ 	}
++	Client = client
+ 
+ 	// Define mongodb database + collections
+ 	Db = Client.Database("schej-it")
+@@ -59,7 +60,9 @@ func Init() func() {
+ 
+ 	// Return a function to close the connection
+ 	return func() {
+-		Client.Disconnect(ctx)
++		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++		defer cancel()
++		client.Disconnect(ctx)
+ 	}
+ }
+ 
+diff --git a/server/main.go b/server/main.go
+index 3a7d7163..89e7765f 100644
+--- a/server/main.go
++++ b/server/main.go
+@@ -1,12 +1,14 @@
+ package main
+ 
+ import (
++	"context"
+ 	"flag"
+ 	"fmt"
+ 	"io"
+ 	"io/fs"
+ 	"log"
+ 	"mime"
++	"net"
+ 	"net/http"
+ 	"os"
+ 	"path/filepath"
+@@ -168,21 +170,42 @@ func main() {
+ 	}
+ 
+ 	indexPath := filepath.Join(frontendDist, "index.html")
+-	if _, err := os.Stat(indexPath); err == nil {
++	_, indexErr := os.Stat(indexPath)
++	if indexErr == nil {
+ 		router.LoadHTMLFiles(indexPath)
+ 	} else {
+-		logger.StdErr.Printf("Warning: index.html not found at %s", indexPath)
++		logger.StdErr.Printf("Warning: could not stat frontend index: %s", indexErr)
+ 	}
++	health := func(c *gin.Context) {
++		if indexErr != nil {
++			c.JSON(http.StatusServiceUnavailable, gin.H{"status": "frontend unavailable"})
++			return
++		}
++		ctx, cancel := context.WithTimeout(c.Request.Context(), 2*time.Second)
++		defer cancel()
++		if err := db.Client.Ping(ctx, nil); err != nil {
++			c.JSON(http.StatusServiceUnavailable, gin.H{"status": "database unavailable"})
++			return
++		}
++		c.JSON(http.StatusOK, gin.H{"status": "ok"})
++	}
++	apiRouter.GET("/health", health)
++	apiRouter.HEAD("/health", health)
+ 	router.NoRoute(noRouteHandler())
+ 
+ 	// Init swagger documentation
+ 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerfiles.Handler))
+ 
+ 	// Run server
+-	if os.Getenv("NODE_ENV") == "staging" {
+-		router.Run(":3003")
+-	} else {
+-		router.Run(":3002")
++	port := os.Getenv("PORT")
++	if port == "" {
++		port = "3002"
++		if os.Getenv("NODE_ENV") == "staging" {
++			port = "3003"
++		}
++	}
++	if err := router.Run(net.JoinHostPort("", port)); err != nil {
++		log.Fatal(err)
+ 	}
+ }
+ 
