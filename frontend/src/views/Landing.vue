@@ -5,12 +5,27 @@
     >
       <!-- Header -->
       <div class="tw-mb-8 sm:tw-mb-12">
-        <div class="tw-flex tw-items-center tw-pt-5">
-          <router-link :to="{ name: 'landing' }"><Logo /></router-link>
+        <div class="landing-nav tw-grid tw-items-center tw-gap-2 tw-pt-5">
+          <router-link class="landing-logo tw-justify-self-start" aria-label="OpenTime.date home" :to="{ name: 'landing' }">
+            <Logo />
+          </router-link>
 
-          <v-spacer />
+          <div
+            class="timeful-badge tw-flex tw-select-none tw-items-center tw-rounded-full tw-border tw-border-light-gray-stroke tw-bg-white/70 tw-px-2.5 tw-py-1.5 tw-text-sm tw-text-dark-gray"
+          >
+            <span>Powered by open-source Timeful</span>
+            <github-button
+              title="Star the upstream project on GitHub"
+              v-once
+              class="-tw-mb-1 tw-ml-2 tw-shrink-0"
+              href="https://github.com/schej-it/timeful.app"
+              data-show-count="true"
+              aria-label="Star timeful.app on GitHub"
+              >Star</github-button
+            >
+          </div>
 
-          <LandingPageHeader>
+          <LandingPageHeader class="tw-justify-self-end">
             <v-btn title="Jump to the three steps for using OpenTime.date" text href="#how-it-works" @click="trackHowItWorksClick">
               How it works
             </v-btn>
@@ -27,20 +42,6 @@
         <div
           class="tw-mb-6 tw-flex tw-max-w-[26rem] tw-flex-col tw-items-center sm:tw-w-[35rem] sm:tw-max-w-none"
         >
-          <div
-            class="tw-mb-4 tw-flex tw-select-none tw-items-center tw-rounded-full tw-border tw-border-light-gray-stroke tw-bg-white/70 tw-px-2.5 tw-py-1.5 tw-text-sm tw-text-dark-gray"
-          >
-            Powered by open-source Timeful
-            <github-button
-              title="Star the upstream project on GitHub"
-              v-once
-              class="-tw-mb-1 tw-ml-2"
-              href="https://github.com/schej-it/timeful.app"
-              data-show-count="true"
-              aria-label="Star timeful.app on GitHub"
-              >Star</github-button
-            >
-          </div>
           <div
             id="header"
             class="tw-mb-4 tw-text-center tw-text-2xl tw-font-medium sm:tw-text-4xl lg:tw-text-4xl xl:tw-text-5xl"
@@ -218,6 +219,29 @@
 </template>
 
 <style scoped>
+.landing-nav {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.timeful-badge {
+  justify-content: center;
+  text-align: center;
+}
+
+@media (max-width: 639px) {
+  .timeful-badge {
+    max-width: 11rem;
+    font-size: 0.75rem !important;
+    line-height: 1rem !important;
+  }
+}
+
+@media (max-width: 543px) {
+  .landing-logo ::v-deep .opentime-logo > span {
+    display: none;
+  }
+}
+
 @media screen and (min-width: 375px) and (max-width: 640px) {
   #header {
     font-size: 1.875rem !important; /* 30px */

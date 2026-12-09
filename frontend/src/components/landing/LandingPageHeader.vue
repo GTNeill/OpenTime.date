@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isPhone">
+  <div v-if="useCompactMenu">
     <v-menu v-model="menuOpen">
       <template v-slot:activator="{ on, attrs }">
         <v-btn title="Open the site navigation menu" aria-label="Open the site navigation menu" icon v-bind="attrs" v-on="on">
@@ -17,8 +17,6 @@
 </template>
 
 <script>
-import { isPhone } from "@/utils"
-
 export default {
   name: "LandingPageHeader",
 
@@ -29,8 +27,8 @@ export default {
   },
 
   computed: {
-    isPhone() {
-      return isPhone(this.$vuetify)
+    useCompactMenu() {
+      return this.$vuetify.breakpoint.width < 960
     },
   },
 
