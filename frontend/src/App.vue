@@ -45,16 +45,6 @@
           Create an event
         </v-btn>
         <v-btn
-          v-if="showFeedbackBtn"
-          id="feedback-btn"
-          text
-          href="https://forms.gle/A96i4TTWeKgH3P1W6"
-          target="_blank"
-          @click="trackFeedbackClick"
-        >
-          Timeful feedback
-        </v-btn>
-        <v-btn
           v-if="!isPhone"
           text
           href="https://ko-fi.com/georgeneill"
@@ -284,9 +274,6 @@ export default {
         this.$route.name !== "privacy-policy"
       )
     },
-    showFeedbackBtn() {
-      return !this.isPhone || this.$route.name === "home"
-    },
     routerViewClass() {
       let c = ""
       if (this.showHeader) {
@@ -385,9 +372,6 @@ export default {
 
       // this.setSignUpFormEnabled(this.$posthog.isFeatureEnabled("sign-up-form"))
       this.setFeatureFlagsLoaded(true)
-    },
-    trackFeedbackClick() {
-      this.$posthog.capture("give_feedback_button_clicked")
     },
   },
 

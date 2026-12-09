@@ -304,41 +304,23 @@
         </div>
       </div>
 
-      <template v-if="showFeedbackBtn">
+      <div v-if="isPhone" class="tw-flex tw-flex-col tw-items-center">
         <div class="tw-w-full tw-border-t tw-border-solid tw-border-gray"></div>
-
-        <div class="tw-flex tw-flex-col tw-items-center" v-if="showFeedbackBtn">
-          <v-btn
-            class="tw-h-16"
-            block
-            id="feedback-btn"
-            text
-            href="https://forms.gle/A96i4TTWeKgH3P1W6"
-            target="_blank"
-          >
-            Give feedback to the Timeful project
-          </v-btn>
-          <div
-            class="tw-w-full tw-border-t tw-border-solid tw-border-gray"
-          ></div>
-          <v-btn
-            class="tw-h-16"
-            block
-            text
-            href="https://ko-fi.com/georgeneill"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Buy me a coffee
-          </v-btn>
-          <div
-            class="tw-w-full tw-border-t tw-border-solid tw-border-gray"
-          ></div>
-          <v-btn class="tw-h-16" block text :to="{ name: 'privacy-policy' }">
-            Privacy Policy
-          </v-btn>
-        </div>
-      </template>
+        <v-btn
+          class="tw-h-16"
+          block
+          text
+          href="https://ko-fi.com/georgeneill"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          Buy me a coffee
+        </v-btn>
+        <div class="tw-w-full tw-border-t tw-border-solid tw-border-gray"></div>
+        <v-btn class="tw-h-16" block text :to="{ name: 'privacy-policy' }">
+          Privacy Policy
+        </v-btn>
+      </div>
 
       <div
         class="tw-mb-16 tw-hidden tw-flex-col tw-items-center tw-justify-between sm:tw-flex"
@@ -595,9 +577,6 @@ export default {
     },
     selectedGuestRespondent() {
       return this.scheduleOverlapComponent?.selectedGuestRespondent
-    },
-    showFeedbackBtn() {
-      return this.isPhone
     },
     numResponses() {
       return this.scheduleOverlapComponent?.respondents.length
