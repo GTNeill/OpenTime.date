@@ -9,18 +9,7 @@
         <v-btn title="Learn about OpenTime.date and the original Timeful project" text small :to="{ name: 'about' }">About</v-btn>
         <v-btn title="Read how OpenTime.date handles your information" text small :to="{ name: 'privacy-policy' }">Privacy</v-btn>
         <v-btn title="Manage optional analytics and browser storage preferences" text small :to="{ name: 'cookie-settings' }">Cookies</v-btn>
-        <v-btn
-          :title="dark ? 'Switch to light mode' : 'Switch to dark mode'"
-          text
-          small
-          :aria-pressed="String(dark)"
-          @click="$emit('toggle-theme')"
-        >
-          <v-icon small left aria-hidden="true">{{
-            dark ? "mdi-weather-sunny" : "mdi-weather-night"
-          }}</v-icon>
-          Dark mode
-        </v-btn>
+        <ThemeToggle v-if="showThemeToggle" show-label />
         <v-btn
           title="Open the original Timeful source repository"
           outlined
@@ -50,11 +39,12 @@
 
 <script>
 import Logo from "@/components/Logo.vue"
+import ThemeToggle from "@/components/ThemeToggle.vue"
 
 export default {
   name: "Footer",
-  components: { Logo },
-  props: { dark: Boolean },
+  components: { Logo, ThemeToggle },
+  props: { showThemeToggle: Boolean },
   computed: {
     eventPage() {
       return ["event", "group", "signUp"].includes(this.$route.name)

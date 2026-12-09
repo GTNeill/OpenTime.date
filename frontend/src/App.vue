@@ -15,14 +15,22 @@
       :no-tabs="newDialogOptions.eventOnly"
       :folder-id="newDialogOptions.folderId"
     />
-    <div
+    <header
       v-if="showHeader"
       class="tw-fixed tw-inset-x-0 tw-top-0 tw-z-40 tw-h-14 tw-bg-white sm:tw-h-16"
     >
       <div
-        class="tw-relative tw-m-auto tw-flex tw-h-full tw-max-w-6xl tw-items-center tw-justify-center tw-px-4"
+        class="tw-relative tw-m-auto tw-flex tw-h-full tw-max-w-6xl tw-items-center tw-justify-center tw-px-3 sm:tw-px-4"
       >
-        <router-link :to="{ name: 'home' }">
+        <router-link
+          :to="{ name: 'home' }"
+          class="tw-shrink-0"
+          :class="{
+            'opentime-event-header-logo': $route.name === 'event',
+            'opentime-event-header-logo--supporter': authUser?.hasPaid,
+          }"
+          aria-label="OpenTime.date home"
+        >
           <Logo />
         </router-link>
         <v-expand-x-transition>
@@ -40,20 +48,11 @@
           title="Set up a new availability poll"
           v-if="$route.name === 'event'"
           id="top-right-create-btn"
+          class="tw-px-2 sm:tw-px-4"
           text
           @click="() => _createNew(true)"
         >
-          Create an event
-        </v-btn>
-        <v-btn
-          title="Support OpenTime.date on Ko-fi"
-          v-if="!isPhone"
-          text
-          href="https://ko-fi.com/georgeneill"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          Buy me a coffee
+          {{ isPhone ? "Create event" : "Create an event" }}
         </v-btn>
         <v-btn
           title="Choose what to create: an event, group, or sign-up form"
@@ -67,6 +66,7 @@
         >
           + Create new
         </v-btn>
+        <ThemeToggle class="tw-shrink-0" />
         <div v-if="authUser" class="sm:tw-ml-4">
           <AuthUserMenu />
         </div>
@@ -74,7 +74,7 @@
           Sign in
         </v-btn>
       </div>
-    </div>
+    </header>
 
     <v-main>
       <div
@@ -84,7 +84,7 @@
         <router-view v-if="loaded" :key="$route.fullPath" />
       </div>
     </v-main>
-    <Footer :dark="$vuetify.theme.dark" @toggle-theme="toggleTheme" />
+    <Footer :show-theme-toggle="!showHeader && $route.name !== 'landing'" />
   </v-app>
 </template>
 
@@ -109,6 +109,17 @@ html {
 .v-input--selection-controls {
   margin-top: 0px !important;
   padding-top: 0px !important;
+}
+
+@media (max-width: 374px) {
+  .opentime-event-header-logo .opentime-logo > span {
+    display: none;
+  }
+}
+@media (max-width: 479px) {
+  .opentime-event-header-logo.opentime-event-header-logo--supporter .opentime-logo > span {
+    display: none;
+  }
 }
 
 /** Buttons */
@@ -231,7 +242,7 @@ import SignInNotSupportedDialog from "@/components/SignInNotSupportedDialog.vue"
 import Footer from "@/components/Footer.vue"
 import { hasAnalyticsConsent } from "@/utils/cookie_utils"
 import { countGoatCounterPageView } from "@/plugins/goatcounter"
-import { setThemePreference } from "@/utils/theme_preference"
+import ThemeToggle from "@/components/ThemeToggle.vue"
 import Logo from "@/components/Logo.vue"
 import isWebview from "is-ua-webview"
 import NewDialog from "./components/NewDialog.vue"
@@ -253,6 +264,7 @@ export default {
     SignInNotSupportedDialog,
     NewDialog,
     Footer,
+    ThemeToggle,
     Logo,
     SignInDialog,
   },
@@ -293,12 +305,6 @@ export default {
   },
 
   methods: {
-    toggleTheme() {
-      const dark = !this.$vuetify.theme.dark
-      this.$vuetify.theme.dark = dark
-      document.documentElement.classList.toggle("opentime-dark", dark)
-      setThemePreference(dark)
-    },
     ...mapMutations([
       "setAuthUser",
       "setFeatureFlagsLoaded",

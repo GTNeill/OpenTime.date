@@ -4,7 +4,7 @@
       class="tw-relative tw-m-auto tw-mb-6 tw-flex tw-max-w-6xl tw-flex-col tw-px-4 sm:tw-mb-8"
     >
       <!-- Header -->
-      <div class="tw-mb-8 sm:tw-mb-12">
+      <header class="tw-mb-8 sm:tw-mb-12">
         <div class="landing-nav tw-grid tw-items-center tw-gap-2 tw-pt-5">
           <router-link class="landing-logo tw-justify-self-start" aria-label="OpenTime.date home" :to="{ name: 'landing' }">
             <Logo />
@@ -25,18 +25,21 @@
             >
           </div>
 
-          <LandingPageHeader class="tw-justify-self-end">
-            <v-btn title="Jump to the three steps for using OpenTime.date" text href="#how-it-works" @click="trackHowItWorksClick">
-              How it works
-            </v-btn>
-            <v-btn title="Learn about OpenTime.date and the original Timeful project" text :to="{ name: 'about' }">About</v-btn>
-            <div v-if="authUser" class="tw-ml-2">
-              <AuthUserMenu />
-            </div>
-            <v-btn title="Open the sign-in page" v-else text :to="{ name: 'sign-in' }">Sign in</v-btn>
-          </LandingPageHeader>
+          <div class="tw-flex tw-items-center tw-justify-self-end">
+            <ThemeToggle />
+            <LandingPageHeader>
+              <v-btn title="Jump to the three steps for using OpenTime.date" text href="#how-it-works" @click="trackHowItWorksClick">
+                How it works
+              </v-btn>
+              <v-btn title="Learn about OpenTime.date and the original Timeful project" text :to="{ name: 'about' }">About</v-btn>
+              <div v-if="authUser" class="tw-ml-2">
+                <AuthUserMenu />
+              </div>
+              <v-btn title="Open the sign-in page" v-else text :to="{ name: 'sign-in' }">Sign in</v-btn>
+            </LandingPageHeader>
+          </div>
         </div>
-      </div>
+      </header>
 
       <div class="tw-flex tw-flex-col tw-items-center">
         <div
@@ -229,7 +232,12 @@
 }
 
 @media (max-width: 639px) {
+  .landing-nav {
+    grid-template-columns: minmax(28px, 1fr) minmax(0, 11rem) minmax(80px, 1fr);
+  }
+
   .timeful-badge {
+    justify-self: center;
     max-width: 11rem;
     font-size: 0.75rem !important;
     line-height: 1rem !important;
@@ -265,6 +273,7 @@ import NewEvent from "@/components/NewEvent.vue"
 import NewDialog from "@/components/NewDialog.vue"
 import LandingPageHeader from "@/components/landing/LandingPageHeader.vue"
 import Logo from "@/components/Logo.vue"
+import ThemeToggle from "@/components/ThemeToggle.vue"
 import GithubButton from "vue-github-button"
 import SignInDialog from "@/components/SignInDialog.vue"
 import { calendarTypes } from "@/constants"
@@ -287,6 +296,7 @@ export default {
     NewEvent,
     NewDialog,
     LandingPageHeader,
+    ThemeToggle,
     GithubButton,
     Logo,
     SignInDialog,
