@@ -45,7 +45,7 @@
             id="header"
             class="tw-mb-4 tw-text-center tw-text-2xl tw-font-medium sm:tw-text-4xl lg:tw-text-4xl xl:tw-text-5xl"
           >
-            <h1>Find a time to meet</h1>
+            <h1>Find and OpenTime for everyone to meet.</h1>
           </div>
 
           <div
