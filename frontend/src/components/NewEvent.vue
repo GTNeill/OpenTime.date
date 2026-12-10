@@ -59,6 +59,17 @@
           required
         />
 
+        <v-textarea
+          v-model="purpose"
+          label="Purpose (optional)"
+          :placeholder="meetingPurposePrompt"
+          persistent-placeholder
+          outlined
+          :rows="2"
+          auto-grow
+          hide-details
+        />
+
         <SlideToggle
           v-if="daysOnlyEnabled && !edit"
           class="tw-w-full"
@@ -456,7 +467,12 @@
 </style>
 
 <script>
-import { eventTypes, dayIndexToDayString, authTypes } from "@/constants"
+import {
+  eventTypes,
+  dayIndexToDayString,
+  authTypes,
+  meetingPurposePrompt,
+} from "@/constants"
 import {
   post,
   put,
@@ -483,6 +499,8 @@ import dayjs from "dayjs"
 import utcPlugin from "dayjs/plugin/utc"
 import timezonePlugin from "dayjs/plugin/timezone"
 import ExpandableSection from "./ExpandableSection.vue"
+const purposeContactsDraftKey = "meetingPurposeContactsDraft"
+
 dayjs.extend(utcPlugin)
 dayjs.extend(timezonePlugin)
 
@@ -515,6 +533,8 @@ export default {
   data: () => ({
     formValid: true,
     name: "",
+    purpose: "",
+    meetingPurposePrompt,
     startTime: 9,
     endTime: 17,
     specificTimesEnabled: false,
@@ -564,6 +584,15 @@ export default {
 
       /** Get previously filled out data after enabling contacts  */
       this.name = this.contactsPayload.name
+      if (this.contactsPayload.restorePurposeDraft) {
+        try {
+          this.purpose =
+            sessionStorage.getItem(purposeContactsDraftKey) ?? this.purpose
+          sessionStorage.removeItem(purposeContactsDraftKey)
+        } catch {
+          // Contacts access still works when browser storage is unavailable.
+        }
+      }
       this.startTime = this.contactsPayload.startTime
       this.endTime = this.contactsPayload.endTime
       this.daysOnly = this.contactsPayload.daysOnly
@@ -637,6 +666,7 @@ export default {
     },
     reset() {
       this.name = ""
+      this.purpose = ""
       this.startTime = 9
       this.endTime = 17
       this.specificTimesEnabled = false
@@ -725,6 +755,7 @@ export default {
 
       const payload = {
         name: this.name,
+        description: (this.purpose ?? "").trim(),
         duration: duration,
         dates: dates,
         hasSpecificTimes: this.specificTimesEnabled,
@@ -853,6 +884,13 @@ export default {
         notificationsEnabled: this.notificationsEnabled,
         timezone: this.timezone,
       }
+      // Keep free text in this tab rather than in the Google OAuth URL.
+      try {
+        sessionStorage.setItem(purposeContactsDraftKey, this.purpose ?? "")
+        payload.restorePurposeDraft = true
+      } catch {
+        // Do not prevent contacts access if browser storage is unavailable.
+      }
       signInGoogle({
         state: {
           type: authTypes.EVENT_CONTACTS,
@@ -874,6 +912,7 @@ export default {
     updateFieldsFromEvent() {
       if (this.event) {
         this.name = this.event.name
+        this.purpose = this.event.description ?? ""
 
         // Weekly events with a saved timezone are edited in that timezone
         const dowTimezone =
@@ -964,6 +1003,7 @@ export default {
     setInitialEventData() {
       this.initialEventData = {
         name: this.name,
+        purpose: this.purpose,
         startTime: this.startTime,
         endTime: this.endTime,
         specificTimesEnabled: this.specificTimesEnabled,
@@ -982,6 +1022,7 @@ export default {
     hasEventBeenEdited() {
       return (
         this.name !== this.initialEventData.name ||
+        this.purpose !== this.initialEventData.purpose ||
         this.startTime !== this.initialEventData.startTime ||
         this.endTime !== this.initialEventData.endTime ||
         this.specificTimesEnabled !==

@@ -287,11 +287,21 @@
               </div>
             </div>
 
-            <!-- Description -->
             <EventDescription
               :event.sync="event"
-              :canEdit="event.ownerId != 0 && canEdit"
+              :meeting-purpose="!isGroup && !isSignUp"
+              :can-edit="!isGroup && !isSignUp ? canEmailInvite : event.ownerId != 0 && canEdit"
             />
+            <v-btn
+              v-if="canEmailInvite && !isEditing && !isScheduling"
+              :href="inviteEmailHref"
+              title="Open a draft invitation in your email app"
+              outlined
+              class="tw-mt-2 tw-text-green"
+            >
+              <v-icon small left aria-hidden="true">mdi-email-outline</v-icon>
+              Email invite
+            </v-btn>
           </div>
 
           <!-- Calendar -->
@@ -420,6 +430,7 @@ import {
   processEvent,
   getCalendarEventsMap,
   getDateRangeStringForEvent,
+  getEventsCreated,
   isIOS,
   isDstObserved,
   doesDstExist,
@@ -438,6 +449,7 @@ import {
   timezoneObservesDST,
 } from "@/utils"
 import { isBetween } from "@/utils/general_utils"
+import { buildPollInviteEmail } from "@/utils/poll_invite_email"
 import { validateEmail } from "@/utils"
 import { mapActions, mapState, mapMutations } from "vuex"
 import dayjs from "dayjs"
@@ -454,6 +466,7 @@ import {
   errors,
   authTypes,
   eventTypes,
+  guestUserId,
   calendarTypes,
   dayIndexToDayString,
   allTimezones,
@@ -554,6 +567,28 @@ export default {
     canEdit() {
       return (
         this.event.ownerId == 0 || this.authUser?._id === this.event.ownerId
+      )
+    },
+    canEmailInvite() {
+      if (!this.event || this.isGroup || this.isSignUp) return false
+      if (this.event.ownerId === guestUserId) {
+        try {
+          return getEventsCreated().includes(this.event._id)
+        } catch {
+          return false
+        }
+      }
+      return this.authUser?._id === this.event.ownerId
+    },
+    eventShareUrl() {
+      const id = this.event.shortId ?? this.event._id
+      return `${window.location.origin}/e/${encodeURIComponent(id)}`
+    },
+    inviteEmailHref() {
+      return buildPollInviteEmail(
+        this.event.name,
+        this.eventShareUrl,
+        this.event.description
       )
     },
     isPhone() {
@@ -661,9 +696,7 @@ export default {
     },
     copyLink() {
       /* Copies event link to clipboard */
-      navigator.clipboard.writeText(
-        `${window.location.origin}/e/${this.event.shortId ?? this.event._id}`
-      )
+      navigator.clipboard.writeText(this.eventShareUrl)
       this.showInfo("Link copied to clipboard!")
     },
     async deleteAvailability() {

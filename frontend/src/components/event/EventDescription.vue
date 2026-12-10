@@ -4,7 +4,8 @@
       v-if="showDescription"
       class="tw-flex tw-w-full tw-cursor-pointer tw-items-center tw-gap-2 tw-rounded-md tw-border tw-border-light-gray-stroke tw-bg-light-gray tw-p-2 tw-text-xs tw-font-normal tw-text-very-dark-gray hover:tw-bg-[#eeeeee] sm:tw-text-sm"
     >
-      <div class="tw-grow tw-space-y-1">
+      <div class="tw-min-w-0 tw-grow tw-space-y-1 tw-break-words">
+        <div v-if="meetingPurpose" class="tw-font-semibold">Purpose</div>
         <div
           class="tw-min-h-6 tw-leading-6"
           v-for="(line, i) in event.description.split('\n')"
@@ -14,8 +15,8 @@
         </div>
       </div>
       <v-btn
-        title="Open the event description editor"
-        aria-label="Open the event description editor"
+        :title="editorLabel"
+        :aria-label="editorLabel"
         v-if="canEdit"
         key="edit-description-btn"
         class="-tw-my-1"
@@ -28,20 +29,17 @@
     </div>
 
     <v-btn
-      title="Open the event description editor"
+      :title="editorLabel"
       v-else-if="canEdit && !isEditing"
       text
       class="-tw-ml-2 tw-mt-0 tw-w-min tw-px-2 tw-text-dark-gray"
       @click="startEditing"
     >
-      + Add description
+      {{ meetingPurpose ? "+ Add purpose" : "+ Add description" }}
     </v-btn>
     <div
-      :class="
-        canEdit && !showDescription && isEditing
-          ? ''
-          : 'tw-absolute tw-opacity-0'
-      "
+      :aria-hidden="editorVisible ? null : 'true'"
+      :class="editorVisible ? '' : 'tw-pointer-events-none tw-absolute tw-opacity-0'"
     >
       <div
         class="-tw-mt-[6px] tw-flex tw-w-full tw-flex-grow tw-items-center tw-gap-2"
@@ -49,27 +47,38 @@
         <v-textarea
           ref="descriptionTextarea"
           v-model="newDescription"
-          placeholder="Enter a description..."
+          :aria-label="meetingPurpose ? 'Purpose (optional)' : 'Description'"
+          :placeholder="meetingPurpose ? meetingPurposePrompt : 'Enter a description...'"
+          :tabindex="editorVisible ? 0 : -1"
+          :readonly="saving"
           class="tw-flex-grow tw-p-2 tw-text-xs sm:tw-text-sm"
           :rows="1"
           auto-grow
           hide-details
         ></v-textarea>
         <v-btn
-          title="Discard the description changes"
-          aria-label="Discard the description changes"
+          :title="discardLabel"
+          :aria-label="discardLabel"
+          :tabindex="editorVisible ? 0 : -1"
+          :disabled="saving"
           icon
           :small="isPhone"
-          @click="
-            newDescription = event.description
-            isEditing = false
-          "
+          @click="isEditing = false"
         >
           <v-icon>mdi-close</v-icon>
         </v-btn>
-        <v-btn title="Save the updated event description" aria-label="Save the updated event description" icon :small="isPhone" color="primary" @click="saveDescription"
-          ><v-icon>mdi-check</v-icon></v-btn
+        <v-btn
+          :title="saveLabel"
+          :aria-label="saveLabel"
+          :tabindex="editorVisible ? 0 : -1"
+          :loading="saving"
+          icon
+          :small="isPhone"
+          color="primary"
+          @click="saveDescription"
         >
+          <v-icon>mdi-check</v-icon>
+        </v-btn>
       </div>
     </div>
   </div>
@@ -77,7 +86,8 @@
 
 <script>
 import { mapActions } from "vuex"
-import { isPhone, put } from "@/utils"
+import { isPhone, patch } from "@/utils"
+import { meetingPurposePrompt } from "@/constants"
 
 export default {
   name: "EventDescription",
@@ -87,6 +97,7 @@ export default {
       type: Object,
       required: true,
     },
+    meetingPurpose: Boolean,
     canEdit: {
       type: Boolean,
       required: true,
@@ -97,7 +108,8 @@ export default {
     return {
       isEditing: false,
       newDescription: this.event.description ?? "",
-      lineHeight: 28,
+      saving: false,
+      meetingPurposePrompt,
     }
   },
 
@@ -106,43 +118,49 @@ export default {
       return isPhone(this.$vuetify)
     },
     showDescription() {
-      return this.event.description && !this.isEditing
+      return this.event.description?.trim() && !this.isEditing
+    },
+    editorVisible() {
+      return this.canEdit && this.isEditing
+    },
+    editorLabel() {
+      return this.meetingPurpose ? "Edit meeting purpose" : "Open the event description editor"
+    },
+    discardLabel() {
+      return this.meetingPurpose ? "Discard purpose changes" : "Discard the description changes"
+    },
+    saveLabel() {
+      return this.meetingPurpose ? "Save meeting purpose" : "Save the updated event description"
     },
   },
 
   methods: {
     ...mapActions(["showError"]),
     startEditing() {
+      this.newDescription = this.event.description ?? ""
       this.isEditing = true
       // Focus synchronously within the click handler so mobile browsers open
       // the keyboard (the textarea is always mounted, just hidden)
       this.$refs.descriptionTextarea?.focus()
     },
-    saveDescription() {
-      const oldEvent = { ...this.event }
+    async saveDescription() {
+      if (!this.editorVisible || this.saving) return
 
-      const newEvent = {
-        ...this.event,
-        description: this.newDescription,
-      }
-
-      const eventPayload = {
-        name: this.event.name,
-        duration: this.event.duration,
-        dates: this.event.dates,
-        type: this.event.type,
-        description: this.newDescription,
-      }
-      
-      this.$emit("update:event", newEvent)
-      this.isEditing = false
-      put(`/events/${this.event._id}`, eventPayload).catch((err) => {
+      const description = this.meetingPurpose
+        ? (this.newDescription ?? "").trim()
+        : this.newDescription ?? ""
+      this.saving = true
+      try {
+        await patch(`/events/${this.event._id}/description`, { description })
+        this.$emit("update:event", { ...this.event, description })
+        this.isEditing = false
+      } catch (err) {
         console.error(err)
-        this.showError("Failed to save description! Please try again later.")
-        this.$emit("update:event", {
-          ...oldEvent,
-        })
-      })
+        const field = this.meetingPurpose ? "purpose" : "description"
+        this.showError(`Failed to save ${field}! Please try again later.`)
+      } finally {
+        this.saving = false
+      }
     },
   },
 }

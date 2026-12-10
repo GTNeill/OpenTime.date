@@ -34,6 +34,7 @@ func InitEvents(router *gin.RouterGroup) {
 	eventRouter.POST("", createEvent)
 	eventRouter.POST("/import", middleware.AuthRequired(), importEvent)
 	eventRouter.PUT("/:eventId", editEvent)
+	eventRouter.PATCH("/:eventId/description", editEventDescription)
 	eventRouter.GET("/:eventId/ids", middleware.LimitEventLookupMisses(), getEventIds)
 	eventRouter.GET("/:eventId", middleware.LimitEventLookupMisses(), getEvent)
 	eventRouter.GET("/:eventId/responses", middleware.LimitEventLookupMisses(), getResponses)
@@ -52,7 +53,7 @@ func InitEvents(router *gin.RouterGroup) {
 // @Tags events
 // @Accept json
 // @Produce json
-// @Param payload body object{name=string,duration=float32,dates=[]string,type=models.EventType,isSignUpForm=bool,signUpBlocks=[]models.SignUpBlock,notificationsEnabled=bool,blindAvailabilityEnabled=bool,daysOnly=bool,remindees=[]string,sendEmailAfterXResponses=int,when2meetHref=string,timeIncrement=int,attendees=[]string} true "Object containing info about the event to create"
+// @Param payload body object{name=string,description=string,duration=float32,dates=[]string,type=models.EventType,isSignUpForm=bool,signUpBlocks=[]models.SignUpBlock,notificationsEnabled=bool,blindAvailabilityEnabled=bool,daysOnly=bool,remindees=[]string,sendEmailAfterXResponses=int,when2meetHref=string,timeIncrement=int,attendees=[]string} true "Object containing info about the event to create"
 // @Success 201 {object} object{eventId=string}
 // @Router /events [post]
 func createEvent(c *gin.Context) {
@@ -62,6 +63,8 @@ func createEvent(c *gin.Context) {
 		Duration *float32             `json:"duration" binding:"required"`
 		Dates    []primitive.DateTime `json:"dates" binding:"required"`
 		Type     models.EventType     `json:"type" binding:"required"`
+
+		Description *string `json:"description"`
 
 		// Only for specific times for specific dates events
 		HasSpecificTimes *bool                `json:"hasSpecificTimes"`
@@ -119,6 +122,7 @@ func createEvent(c *gin.Context) {
 		OwnerId:                  ownerId,
 		CreatorPosthogId:         payload.CreatorPosthogId,
 		Name:                     payload.Name,
+		Description:              payload.Description,
 		Duration:                 payload.Duration,
 		Dates:                    payload.Dates,
 		HasSpecificTimes:         payload.HasSpecificTimes,
@@ -291,28 +295,16 @@ func editEvent(c *gin.Context) {
 		return
 	}
 
-	// If user logged in, set owner id to their user id, otherwise set owner id to nil
-	session := sessions.Default(c)
-	userIdInterface := session.Get("userId")
-	userId, signedIn := userIdInterface.(string)
-	var ownerId primitive.ObjectID
-	if signedIn {
-		ownerId = utils.StringToObjectID(userId)
-	} else {
-		ownerId = primitive.NilObjectID
-	}
-
-	// If event has an owner id, check if user has permissions to edit event
-	if event.OwnerId != primitive.NilObjectID {
-		if event.OwnerId != ownerId {
-			c.JSON(http.StatusForbidden, responses.Error{Error: errs.UserNotEventOwner})
-			return
-		}
+	if !canEditEvent(c, event) {
+		c.JSON(http.StatusForbidden, responses.Error{Error: errs.UserNotEventOwner})
+		return
 	}
 
 	// Update event
 	event.Name = payload.Name
-	event.Description = payload.Description
+	if payload.Description != nil {
+		event.Description = payload.Description
+	}
 	event.Duration = payload.Duration
 	event.Dates = payload.Dates
 	event.Times = payload.Times
@@ -325,12 +317,12 @@ func editEvent(c *gin.Context) {
 	event.SendEmailAfterXResponses = payload.SendEmailAfterXResponses
 	event.CollectEmails = payload.CollectEmails
 	event.Type = payload.Type
-	// Partial edits (e.g. description only) don't send a timezone, so keep the existing one
+	// Keep the existing timezone when an edit does not supply one
 	if payload.Timezone != nil {
 		event.Timezone = payload.Timezone
 	}
 
-	// Update remindees. Partial edits (e.g. description only) don't send remindees, so leave them as is
+	// Update remindees only when supplied
 	if payload.Remindees != nil && (event.Type == models.DOW || event.Type == models.SPECIFIC_DATES) {
 		origRemindees := utils.Coalesce(event.Remindees)
 		updatedRemindees := make([]models.Remindee, 0)
@@ -461,6 +453,56 @@ func editEvent(c *gin.Context) {
 		logger.StdErr.Panicln(err)
 	}
 
+	c.Status(http.StatusOK)
+}
+
+func canEditEvent(c *gin.Context, event *models.Event) bool {
+	// Keep the existing policy for events created without an account.
+	if event.OwnerId == primitive.NilObjectID {
+		return true
+	}
+	userId, _ := sessions.Default(c).Get("userId").(string)
+	ownerId, err := primitive.ObjectIDFromHex(userId)
+	return err == nil && ownerId == event.OwnerId
+}
+
+// @Summary Updates only an event's description
+// @Tags events
+// @Accept json
+// @Param eventId path string true "Event ID"
+// @Param payload body object{description=string} true "Use an empty string to clear the description"
+// @Success 200
+// @Failure 400
+// @Failure 403 {object} responses.Error
+// @Failure 404 {object} responses.Error
+// @Router /events/{eventId}/description [patch]
+func editEventDescription(c *gin.Context) {
+	var payload struct {
+		Description *string `json:"description" binding:"required"`
+	}
+	if err := c.BindJSON(&payload); err != nil {
+		return
+	}
+
+	event := db.GetEventByEitherId(c.Param("eventId"))
+	if event == nil {
+		c.JSON(http.StatusNotFound, responses.Error{Error: errs.EventNotFound})
+		return
+	}
+	if !canEditEvent(c, event) {
+		c.JSON(http.StatusForbidden, responses.Error{Error: errs.UserNotEventOwner})
+		return
+	}
+
+	_, err := db.EventsCollection.UpdateOne(c.Request.Context(),
+		bson.M{"_id": event.Id},
+		bson.M{"$set": bson.M{"description": *payload.Description}},
+	)
+	if err != nil {
+		logger.StdErr.Println(err)
+		c.Status(http.StatusInternalServerError)
+		return
+	}
 	c.Status(http.StatusOK)
 }
 

@@ -27,6 +27,9 @@ export const authTypes = Object.freeze({
   ADD_CALENDAR_ACCOUNT_FROM_EDIT: "add-calendar-account-from-edit",
 })
 
+export const meetingPurposePrompt =
+  "Describe the purpose of the meeting or desired outcome."
+
 export const eventTypes = Object.freeze({
   SPECIFIC_DATES: "specific_dates",
   DOW: "dow",
