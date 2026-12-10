@@ -14,8 +14,16 @@ describe("buildPollInviteEmail", () => {
     )
     const body = draft.searchParams.get("body")
     expect(body).toContain("mark the times that work for you")
+    expect(body).toContain("Desired meeting length: 1 hour")
     expect(body).toContain(`\r\n\r\n${shareUrl}\r\n\r\n`)
     expect(body).toContain("Sent using OpenTime.date")
+  })
+
+  it("includes the organizer's desired meeting length", () => {
+    const draft = new URL(buildPollInviteEmail("Planning", shareUrl, "", 90))
+    expect(draft.searchParams.get("body")).toContain(
+      "Desired meeting length: 1 hour 30 minutes"
+    )
   })
 
   it("encodes punctuation and non-ASCII text without injecting mail headers", () => {

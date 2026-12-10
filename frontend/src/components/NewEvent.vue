@@ -70,6 +70,19 @@
           hide-details
         />
 
+        <v-text-field
+          v-model.number="meetingLengthMinutes"
+          label="Desired meeting length (minutes)"
+          type="number"
+          min="1"
+          :max="maxMeetingLengthMinutes"
+          step="1"
+          :rules="meetingLengthRules"
+          outlined
+          hide-details="auto"
+          required
+        />
+
         <SlideToggle
           v-if="daysOnlyEnabled && !edit"
           class="tw-w-full"
@@ -486,6 +499,11 @@ import {
   addEventToCreatedList,
   prefersStartOnMonday,
 } from "@/utils"
+import {
+  defaultMeetingLengthMinutes,
+  maxMeetingLengthMinutes,
+  isValidMeetingLength,
+} from "@/utils/meeting_length"
 import { mapActions, mapState } from "vuex"
 import TimezoneSelector from "./schedule_overlap/TimezoneSelector.vue"
 import HelpDialog from "./HelpDialog.vue"
@@ -534,6 +552,13 @@ export default {
     formValid: true,
     name: "",
     purpose: "",
+    meetingLengthMinutes: defaultMeetingLengthMinutes,
+    maxMeetingLengthMinutes,
+    meetingLengthRules: [
+      (minutes) =>
+        isValidMeetingLength(minutes) ||
+        `Enter a whole number from 1 to ${maxMeetingLengthMinutes} minutes.`,
+    ],
     meetingPurposePrompt,
     startTime: 9,
     endTime: 17,
@@ -593,6 +618,8 @@ export default {
           // Contacts access still works when browser storage is unavailable.
         }
       }
+      this.meetingLengthMinutes =
+        this.contactsPayload.meetingLengthMinutes ?? this.meetingLengthMinutes
       this.startTime = this.contactsPayload.startTime
       this.endTime = this.contactsPayload.endTime
       this.daysOnly = this.contactsPayload.daysOnly
@@ -667,6 +694,7 @@ export default {
     reset() {
       this.name = ""
       this.purpose = ""
+      this.meetingLengthMinutes = defaultMeetingLengthMinutes
       this.startTime = 9
       this.endTime = 17
       this.specificTimesEnabled = false
@@ -756,6 +784,7 @@ export default {
       const payload = {
         name: this.name,
         description: (this.purpose ?? "").trim(),
+        meetingLengthMinutes: this.meetingLengthMinutes,
         duration: duration,
         dates: dates,
         hasSpecificTimes: this.specificTimesEnabled,
@@ -875,6 +904,7 @@ export default {
       const payload = {
         emails,
         name: this.name,
+        meetingLengthMinutes: this.meetingLengthMinutes,
         startTime: this.startTime,
         endTime: this.endTime,
         daysOnly: this.daysOnly,
@@ -913,6 +943,8 @@ export default {
       if (this.event) {
         this.name = this.event.name
         this.purpose = this.event.description ?? ""
+        this.meetingLengthMinutes =
+          this.event.meetingLengthMinutes ?? defaultMeetingLengthMinutes
 
         // Weekly events with a saved timezone are edited in that timezone
         const dowTimezone =
@@ -1004,6 +1036,7 @@ export default {
       this.initialEventData = {
         name: this.name,
         purpose: this.purpose,
+        meetingLengthMinutes: this.meetingLengthMinutes,
         startTime: this.startTime,
         endTime: this.endTime,
         specificTimesEnabled: this.specificTimesEnabled,
@@ -1023,6 +1056,7 @@ export default {
       return (
         this.name !== this.initialEventData.name ||
         this.purpose !== this.initialEventData.purpose ||
+        this.meetingLengthMinutes !== this.initialEventData.meetingLengthMinutes ||
         this.startTime !== this.initialEventData.startTime ||
         this.endTime !== this.initialEventData.endTime ||
         this.specificTimesEnabled !==

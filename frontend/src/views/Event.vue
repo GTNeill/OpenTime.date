@@ -287,6 +287,13 @@
               </div>
             </div>
 
+            <p
+              v-if="!isGroup && !isSignUp"
+              class="tw-mb-0 tw-mt-1 tw-text-sm tw-text-very-dark-gray"
+            >
+              <span class="tw-font-medium">Desired meeting length:</span>
+              {{ meetingLengthLabel }}
+            </p>
             <EventDescription
               :event.sync="event"
               :meeting-purpose="!isGroup && !isSignUp"
@@ -450,6 +457,7 @@ import {
 } from "@/utils"
 import { isBetween } from "@/utils/general_utils"
 import { buildPollInviteEmail } from "@/utils/poll_invite_email"
+import { formatMeetingLength } from "@/utils/meeting_length"
 import { validateEmail } from "@/utils"
 import { mapActions, mapState, mapMutations } from "vuex"
 import dayjs from "dayjs"
@@ -584,11 +592,15 @@ export default {
       const id = this.event.shortId ?? this.event._id
       return `${window.location.origin}/e/${encodeURIComponent(id)}`
     },
+    meetingLengthLabel() {
+      return formatMeetingLength(this.event.meetingLengthMinutes)
+    },
     inviteEmailHref() {
       return buildPollInviteEmail(
         this.event.name,
         this.eventShareUrl,
-        this.event.description
+        this.event.description,
+        this.event.meetingLengthMinutes
       )
     },
     isPhone() {

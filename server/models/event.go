@@ -51,6 +51,7 @@ type Event struct {
 	IsDeleted   *bool              `json:"isDeleted" bson:"isDeleted,omitempty"`
 
 	Duration                 *float32             `json:"duration" bson:"duration,omitempty"`
+	MeetingLengthMinutes     *int                 `json:"meetingLengthMinutes,omitempty" bson:"meetingLengthMinutes,omitempty"`
 	Dates                    []primitive.DateTime `json:"dates" bson:"dates,omitempty"`
 	NotificationsEnabled     *bool                `json:"notificationsEnabled" bson:"notificationsEnabled,omitempty"`
 	SendEmailAfterXResponses *int                 `json:"sendEmailAfterXResponses" bson:"sendEmailAfterXResponses,omitempty"`

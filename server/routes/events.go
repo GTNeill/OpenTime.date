@@ -53,7 +53,7 @@ func InitEvents(router *gin.RouterGroup) {
 // @Tags events
 // @Accept json
 // @Produce json
-// @Param payload body object{name=string,description=string,duration=float32,dates=[]string,type=models.EventType,isSignUpForm=bool,signUpBlocks=[]models.SignUpBlock,notificationsEnabled=bool,blindAvailabilityEnabled=bool,daysOnly=bool,remindees=[]string,sendEmailAfterXResponses=int,when2meetHref=string,timeIncrement=int,attendees=[]string} true "Object containing info about the event to create"
+// @Param payload body object{name=string,description=string,meetingLengthMinutes=int,duration=float32,dates=[]string,type=models.EventType,isSignUpForm=bool,signUpBlocks=[]models.SignUpBlock,notificationsEnabled=bool,blindAvailabilityEnabled=bool,daysOnly=bool,remindees=[]string,sendEmailAfterXResponses=int,when2meetHref=string,timeIncrement=int,attendees=[]string} true "Object containing info about the event to create"
 // @Success 201 {object} object{eventId=string}
 // @Router /events [post]
 func createEvent(c *gin.Context) {
@@ -64,7 +64,8 @@ func createEvent(c *gin.Context) {
 		Dates    []primitive.DateTime `json:"dates" binding:"required"`
 		Type     models.EventType     `json:"type" binding:"required"`
 
-		Description *string `json:"description"`
+		Description          *string `json:"description"`
+		MeetingLengthMinutes *int    `json:"meetingLengthMinutes" binding:"omitempty,min=1,max=1440"`
 
 		// Only for specific times for specific dates events
 		HasSpecificTimes *bool                `json:"hasSpecificTimes"`
@@ -115,6 +116,12 @@ func createEvent(c *gin.Context) {
 		ownerId = primitive.NilObjectID
 	}
 
+	// The meeting length is separate from Duration, the daily availability window.
+	if payload.Type != models.GROUP && !utils.Coalesce(payload.IsSignUpForm) && payload.MeetingLengthMinutes == nil {
+		defaultMeetingLength := 60
+		payload.MeetingLengthMinutes = &defaultMeetingLength
+	}
+
 	// Construct event object
 	numResponses := 0
 	event := models.Event{
@@ -123,6 +130,7 @@ func createEvent(c *gin.Context) {
 		CreatorPosthogId:         payload.CreatorPosthogId,
 		Name:                     payload.Name,
 		Description:              payload.Description,
+		MeetingLengthMinutes:     payload.MeetingLengthMinutes,
 		Duration:                 payload.Duration,
 		Dates:                    payload.Dates,
 		HasSpecificTimes:         payload.HasSpecificTimes,
@@ -249,7 +257,7 @@ func createEvent(c *gin.Context) {
 // @Tags events
 // @Produce json
 // @Param eventId path string true "Event ID"
-// @Param payload body object{name=string,description=string,duration=float32,dates=[]string,type=models.EventType,signUpBlocks=[]models.SignUpBlock,notificationsEnabled=bool,blindAvailabilityEnabled=bool,daysOnly=bool,remindees=[]string,sendEmailAfterXResponses=int,attendees=[]string} true "Object containing info about the event to update"
+// @Param payload body object{name=string,description=string,meetingLengthMinutes=int,duration=float32,dates=[]string,type=models.EventType,signUpBlocks=[]models.SignUpBlock,notificationsEnabled=bool,blindAvailabilityEnabled=bool,daysOnly=bool,remindees=[]string,sendEmailAfterXResponses=int,attendees=[]string} true "Object containing info about the event to update"
 // @Success 200
 // @Router /events/{eventId} [put]
 func editEvent(c *gin.Context) {
@@ -265,7 +273,8 @@ func editEvent(c *gin.Context) {
 		Times            []primitive.DateTime `json:"times"`
 
 		// For both events and groups
-		Description *string `json:"description"`
+		Description          *string `json:"description"`
+		MeetingLengthMinutes *int    `json:"meetingLengthMinutes" binding:"omitempty,min=1,max=1440"`
 
 		// Only for sign up form events
 		SignUpBlocks *[]models.SignUpBlock `json:"signUpBlocks"`
@@ -304,6 +313,9 @@ func editEvent(c *gin.Context) {
 	event.Name = payload.Name
 	if payload.Description != nil {
 		event.Description = payload.Description
+	}
+	if payload.MeetingLengthMinutes != nil {
+		event.MeetingLengthMinutes = payload.MeetingLengthMinutes
 	}
 	event.Duration = payload.Duration
 	event.Dates = payload.Dates
