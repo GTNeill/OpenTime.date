@@ -117,6 +117,34 @@
         </v-card>
       </v-dialog>
 
+      <v-dialog v-model="manualInviteDialog" max-width="560">
+        <v-card>
+          <v-card-title>Copy invite manually</v-card-title>
+          <v-card-text>
+            <p>
+              Automatic copying isn’t available. Select and copy each field,
+              then paste it into a new email draft.
+            </p>
+            <v-text-field
+              :value="inviteDraft.subject"
+              label="Subject"
+              readonly
+              outlined
+            />
+            <v-textarea
+              :value="inviteDraft.body"
+              label="Message"
+              readonly
+              outlined
+            />
+          </v-card-text>
+          <v-card-actions>
+            <v-spacer />
+            <v-btn text @click="manualInviteDialog = false">Close</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+
       <div class="tw-mt-4">
         <div
           class="tw-mx-auto tw-max-w-5xl"
@@ -299,16 +327,28 @@
               :meeting-purpose="!isGroup && !isSignUp"
               :can-edit="!isGroup && !isSignUp ? canEmailInvite : event.ownerId != 0 && canEdit"
             />
-            <v-btn
+            <div
               v-if="canEmailInvite && !isEditing && !isScheduling"
-              :href="inviteEmailHref"
-              title="Open a draft invitation in your email app"
-              outlined
-              class="tw-mt-2 tw-text-green"
+              class="tw-mt-2 tw-flex tw-flex-wrap tw-items-center tw-gap-2"
             >
-              <v-icon small left aria-hidden="true">mdi-email-outline</v-icon>
-              Email invite
-            </v-btn>
+              <v-btn
+                :href="inviteEmailHref"
+                title="Open a draft invitation in your email app"
+                outlined
+                class="tw-text-green"
+              >
+                <v-icon small left aria-hidden="true">mdi-email-outline</v-icon>
+                Email invite
+              </v-btn>
+              <v-btn
+                title="Copy the invite subject and message"
+                text
+                @click="copyInvite"
+              >
+                <v-icon small left aria-hidden="true">mdi-content-copy</v-icon>
+                Copy invite
+              </v-btn>
+            </div>
           </div>
 
           <!-- Calendar -->
@@ -456,7 +496,11 @@ import {
   timezoneObservesDST,
 } from "@/utils"
 import { isBetween } from "@/utils/general_utils"
-import { buildPollInviteEmail } from "@/utils/poll_invite_email"
+import {
+  buildPollInviteDraft,
+  formatPollInviteClipboardText,
+  formatPollInviteMailto,
+} from "@/utils/poll_invite_email"
 import { formatMeetingLength } from "@/utils/meeting_length"
 import { validateEmail } from "@/utils"
 import { mapActions, mapState, mapMutations } from "vuex"
@@ -518,6 +562,7 @@ export default {
     signUpForSlotDialog: false,
     editEventDialog: false,
     invitationDialog: false,
+    manualInviteDialog: false,
     pagesNotVisitedDialog: false,
     pagesNotVisitedUnderstood: false,
     helpDialog: false,
@@ -595,13 +640,16 @@ export default {
     meetingLengthLabel() {
       return formatMeetingLength(this.event.meetingLengthMinutes)
     },
-    inviteEmailHref() {
-      return buildPollInviteEmail(
+    inviteDraft() {
+      return buildPollInviteDraft(
         this.event.name,
         this.eventShareUrl,
         this.event.description,
         this.event.meetingLengthMinutes
       )
+    },
+    inviteEmailHref() {
+      return formatPollInviteMailto(this.inviteDraft)
     },
     isPhone() {
       return isPhone(this.$vuetify)
@@ -710,6 +758,17 @@ export default {
       /* Copies event link to clipboard */
       navigator.clipboard.writeText(this.eventShareUrl)
       this.showInfo("Link copied to clipboard!")
+    },
+    async copyInvite() {
+      try {
+        await navigator.clipboard.writeText(
+          formatPollInviteClipboardText(this.inviteDraft)
+        )
+      } catch {
+        this.manualInviteDialog = true
+        return
+      }
+      this.showInfo("Invite copied to clipboard!")
     },
     async deleteAvailability() {
       if (!this.scheduleOverlapComponent) return

@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest"
-import { buildPollInviteEmail } from "./poll_invite_email"
+import {
+  buildPollInviteDraft,
+  formatPollInviteClipboardText,
+  formatPollInviteMailto,
+} from "./poll_invite_email"
 
 const shareUrl = "https://opentime.date/e/meeting-123"
+const buildPollInviteEmail = (...args) =>
+  formatPollInviteMailto(buildPollInviteDraft(...args))
 
-describe("buildPollInviteEmail", () => {
+describe("poll invitation", () => {
   it("creates a branded draft with a meeting link and no preset recipients", () => {
     const draft = new URL(buildPollInviteEmail("Team planning", shareUrl))
     expect(draft.protocol).toBe("mailto:")
@@ -54,6 +60,15 @@ describe("buildPollInviteEmail", () => {
     expect([...draft.searchParams.keys()]).toEqual(["subject", "body"])
     expect(draft.searchParams.get("body")).toContain(
       `${shareUrl}\r\n\r\nPurpose: Café & tea?\r\nSet next steps\r\n確認\r\nMeet at 2.\r\n\r\nThanks!`
+    )
+  })
+
+  it("copies the same plain-text subject and body as the email draft", () => {
+    const draft = buildPollInviteDraft("Café & tea", shareUrl, "Plan\nDecide", 90)
+    const mailto = new URL(formatPollInviteMailto(draft))
+    const { searchParams } = mailto
+    expect(formatPollInviteClipboardText(draft)).toBe(
+      `Subject: ${searchParams.get("subject")}\r\n\r\n${searchParams.get("body")}`
     )
   })
 })

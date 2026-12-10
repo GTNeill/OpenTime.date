@@ -1,6 +1,6 @@
 import { formatMeetingLength } from "./meeting_length"
 
-export function buildPollInviteEmail(
+export function buildPollInviteDraft(
   eventName,
   shareUrl,
   purpose,
@@ -24,5 +24,13 @@ export function buildPollInviteEmail(
     "Sent using OpenTime.date",
   ].join("\r\n")
 
+  return { subject, body }
+}
+
+export function formatPollInviteMailto({ subject, body }) {
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+}
+
+export function formatPollInviteClipboardText({ subject, body }) {
+  return `Subject: ${subject}\r\n\r\n${body}`
 }
