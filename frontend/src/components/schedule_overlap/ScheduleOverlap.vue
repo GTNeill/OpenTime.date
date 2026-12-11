@@ -12,53 +12,59 @@
         style="-webkit-touch-callout: none"
       >
         <div
-          v-if="canUseCalendarWeek || canToggleCalendarEventTitles || showProfilePreviewLegend"
-          class="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-px-4"
-          :class="{ 'sm:tw-pr-[var(--calendar-toolbar-right)]': showProfilePreviewLegend }"
+          v-if="canUseCalendarWeek || canToggleCalendarEventTitles || showColorLegend"
+          class="tw-mb-2 tw-flex tw-flex-wrap tw-items-start tw-gap-2 tw-px-4 md:tw-flex-nowrap"
+          :class="{ 'sm:tw-pr-[var(--calendar-toolbar-right)]': showColorLegend }"
           :style="{ '--calendar-toolbar-right': calendarToolbarRightInset }"
         >
-          <v-btn
-            v-if="canUseCalendarWeek"
-            outlined
-            small
-            class="calendar-week-toggle"
-            :aria-pressed="weekView === 'sunday' ? 'true' : 'false'"
-            title="Switch between poll dates and a calendar week starting on Sunday"
-            :disabled="dragging || scheduling"
-            @click="toggleWeekView('sunday')"
+          <div
+            v-if="canUseCalendarWeek || canToggleCalendarEventTitles"
+            class="tw-flex tw-w-full tw-flex-wrap tw-items-center tw-gap-2 md:tw-w-auto md:tw-flex-1"
           >
-            <v-icon left small aria-hidden="true">mdi-calendar-week</v-icon>
-            Sunday week
-          </v-btn>
-          <v-btn
-            v-if="canUseCalendarWeek"
-            outlined
-            small
-            class="calendar-week-toggle"
-            :aria-pressed="weekView === 'work' ? 'true' : 'false'"
-            title="Show Monday to Friday and hide Saturday and Sunday"
-            :disabled="dragging || scheduling"
-            @click="toggleWeekView('work')"
-          >
-            <v-icon left small aria-hidden="true">mdi-calendar-week</v-icon>
-            Work week
-          </v-btn>
-          <v-btn
-            v-if="canToggleCalendarEventTitles"
-            outlined
-            small
-            @click="showCalendarEventTitles = !showCalendarEventTitles"
-          >
-            <v-icon left small aria-hidden="true">
-              {{ showCalendarEventTitles ? "mdi-eye-off-outline" : "mdi-eye-outline" }}
-            </v-icon>
-            {{ showCalendarEventTitles ? "Hide event titles" : "Show event titles" }}
-          </v-btn>
+            <v-btn
+              v-if="canUseCalendarWeek"
+              outlined
+              small
+              class="calendar-week-toggle"
+              :aria-pressed="weekView === 'sunday' ? 'true' : 'false'"
+              title="Switch between poll dates and a calendar week starting on Sunday"
+              :disabled="dragging || scheduling"
+              @click="toggleWeekView('sunday')"
+            >
+              <v-icon left small aria-hidden="true">mdi-calendar-week</v-icon>
+              Sunday week
+            </v-btn>
+            <v-btn
+              v-if="canUseCalendarWeek"
+              outlined
+              small
+              class="calendar-week-toggle"
+              :aria-pressed="weekView === 'work' ? 'true' : 'false'"
+              title="Show Monday to Friday and hide Saturday and Sunday"
+              :disabled="dragging || scheduling"
+              @click="toggleWeekView('work')"
+            >
+              <v-icon left small aria-hidden="true">mdi-calendar-week</v-icon>
+              Work week
+            </v-btn>
+            <v-btn
+              v-if="canToggleCalendarEventTitles"
+              outlined
+              small
+              @click="showCalendarEventTitles = !showCalendarEventTitles"
+            >
+              <v-icon left small aria-hidden="true">
+                {{ showCalendarEventTitles ? "mdi-eye-off-outline" : "mdi-eye-outline" }}
+              </v-icon>
+              {{ showCalendarEventTitles ? "Hide event titles" : "Show event titles" }}
+            </v-btn>
+          </div>
           <ColorLegend
-            v-if="showProfilePreviewLegend"
-            class="tw-ml-auto tw-justify-end"
+            v-if="showColorLegend"
+            class="-tw-order-1 tw-ml-auto tw-min-h-[28px] tw-max-w-full tw-flex-none tw-justify-end md:tw-order-none"
+            :timed-edit-colors="useTimedEditColors"
             :alternate-profile="usesShadedAvailability"
-            :dark-individual-colors="useDarkIndividualColors"
+            :dark-individual-colors="useDarkIndividualColors && (!showEditLegend || !overlayAvailability)"
             compact
           />
         </div>
@@ -747,19 +753,12 @@
                     </v-card>
                   </v-dialog>
                 </div>
-                <div class="tw-flex tw-flex-col tw-gap-3">
-                  <AvailabilityTypeToggle
-                    v-if="!isGroup && !isPhone"
-                    class="tw-w-full"
-                    v-model="availabilityType"
-                    :alternate-profile="usesShadedAvailability || (useDarkIndividualColors && !overlayAvailability)"
-                  />
-                  <ColorLegend
-                    :timed-edit-colors="useTimedEditColors"
-                    :dark-individual-colors="useDarkIndividualColors && !overlayAvailability"
-                    :alternate-profile="usesShadedAvailability"
-                  />
-                </div>
+                <AvailabilityTypeToggle
+                  v-if="!isGroup && !isPhone"
+                  class="tw-w-full"
+                  v-model="availabilityType"
+                  :alternate-profile="usesShadedAvailability || (useDarkIndividualColors && !overlayAvailability)"
+                />
                 <!-- User's calendar accounts -->
                 <CalendarAccounts
                   v-if="
@@ -1537,6 +1536,12 @@ export default {
     },
     useDarkIndividualColors() {
       return this.$vuetify.theme.dark && this.canUseAvailabilityProfiles
+    },
+    showEditLegend() {
+      return !this.calendarOnly && !this.isSignUp && this.state === this.states.EDIT_AVAILABILITY
+    },
+    showColorLegend() {
+      return this.showEditLegend || this.showProfilePreviewLegend
     },
     showProfilePreviewLegend() {
       return (
