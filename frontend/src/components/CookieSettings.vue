@@ -39,9 +39,6 @@
     <p v-if="saveError" role="alert" class="tw-mt-4">
       Your browser blocked saving this choice. Check your browser’s storage settings and try again.
     </p>
-    <p class="tw-mt-6">
-      Read the <router-link :to="{ name: 'privacy-policy' }">Privacy Policy</router-link> for more details.
-    </p>
   </section>
 </template>
 
@@ -80,7 +77,6 @@ export default {
   margin-bottom: 12px;
 }
 .cookie-settings p { color: var(--opentime-muted); line-height: 1.65; }
-.cookie-settings a { color: var(--opentime-accent); text-decoration: underline; }
 .cookie-option {
   border: 1px solid var(--opentime-border);
   background: var(--opentime-surface);

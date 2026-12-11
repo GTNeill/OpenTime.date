@@ -31,40 +31,12 @@
       </v-fade-transition>
 
       <div
-        class="home-panel tw-rounded-md tw-py-4 sm:tw-mx-4"
-        v-if="!loading || eventsNotEmpty"
-      >
-        <div
-          class="tw-mb-3 tw-text-xl tw-font-medium tw-text-dark-green sm:tw-text-2xl"
-        >
-          Tools
-        </div>
-        <div class="tw-flex">
-          <div
-            @click="importTimeful"
-            class="tw-cursor-pointer tw-text-sm tw-font-normal tw-text-dark-gray tw-underline"
-          >
-            Import Timeful Event
-          </div>
-        </div>
-      </div>
-
-      <div
         v-if="(!loading || eventsNotEmpty) && !$vuetify.theme.dark"
         class="tw-flex tw-justify-center"
       >
         <div
           class="animate-boba tw-size-48 tw-bg-contain tw-bg-no-repeat sm:tw-size-48"
         ></div>
-      </div>
-
-      <div class="tw-flex tw-flex-col tw-items-center tw-justify-between">
-        <router-link
-          class="home-privacy-link tw-text-xs tw-font-medium tw-text-gray"
-          :to="{ name: 'privacy-policy' }"
-        >
-          Privacy Policy
-        </router-link>
       </div>
 
       <!-- FAB -->
@@ -75,9 +47,6 @@
       >
         <v-icon>mdi-plus</v-icon>
       </BottomFab>
-
-      <!-- Timeful Import Dialog -->
-      <TimefulImportDialog v-model="showImportDialog" />
     </div>
   </span>
 </template>
@@ -86,7 +55,6 @@
 import EventType from "@/components/EventType.vue"
 import BottomFab from "@/components/BottomFab.vue"
 import CreateSpeedDial from "@/components/CreateSpeedDial.vue"
-import TimefulImportDialog from "@/components/TimefulImportDialog.vue"
 import Dashboard from "@/components/home/Dashboard.vue"
 import { mapState, mapActions, mapMutations } from "vuex"
 import { eventTypes } from "@/constants"
@@ -103,7 +71,6 @@ export default {
     EventType,
     BottomFab,
     CreateSpeedDial,
-    TimefulImportDialog,
     Dashboard,
   },
 
@@ -117,7 +84,6 @@ export default {
 
   data: () => ({
     loading: true,
-    showImportDialog: false,
   }),
 
   mounted() {
@@ -150,10 +116,6 @@ export default {
       this.createNew({ eventOnly: false })
     },
     createFolder() {},
-    importTimeful() {
-      this.showImportDialog = true
-      this.$posthog?.capture("import_timeful_event_clicked")
-    },
   },
 
   created() {
@@ -197,10 +159,6 @@ export default {
     margin-inline: 0.75rem;
     padding-inline: 1rem;
   }
-}
-
-.opentime-dark .home-privacy-link {
-  color: var(--opentime-muted) !important;
 }
 
 @keyframes boba {
