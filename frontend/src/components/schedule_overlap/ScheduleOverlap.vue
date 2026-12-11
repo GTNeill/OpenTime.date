@@ -172,8 +172,6 @@
                   :event="event"
                   :state="state"
                   :states="states"
-                  :cur-timezone.sync="curTimezone"
-                  :timezone-reference-date="timezoneReferenceDate"
                   :show-best-times.sync="showBestTimes"
                   :hide-if-needed.sync="hideIfNeeded"
                   :is-weekly="isWeekly"
@@ -183,9 +181,6 @@
                   :mobile-num-days.sync="mobileNumDays"
                   :allow-schedule-event="allowScheduleEvent"
                   :show-event-options="showEventOptions"
-                  :time-type.sync="timeType"
-                  :availability-profile="canUseAvailabilityProfiles ? availabilityProfile : null"
-                  @update:availabilityProfile="availabilityProfile = $event"
                   @toggleShowEventOptions="toggleShowEventOptions"
                   @update:weekOffset="(val) => $emit('update:weekOffset', val)"
                   @scheduleEvent="scheduleEvent"
@@ -599,8 +594,6 @@
                   :event="event"
                   :state="state"
                   :states="states"
-                  :cur-timezone.sync="curTimezone"
-                  :timezone-reference-date="timezoneReferenceDate"
                   :show-best-times.sync="showBestTimes"
                   :hide-if-needed.sync="hideIfNeeded"
                   :is-weekly="isWeekly"
@@ -610,9 +603,6 @@
                   :mobile-num-days.sync="mobileNumDays"
                   :allow-schedule-event="allowScheduleEvent"
                   :show-event-options="showEventOptions"
-                  :time-type.sync="timeType"
-                  :availability-profile="canUseAvailabilityProfiles ? availabilityProfile : null"
-                  @update:availabilityProfile="availabilityProfile = $event"
                   @toggleShowEventOptions="toggleShowEventOptions"
                   @update:weekOffset="(val) => $emit('update:weekOffset', val)"
                   @scheduleEvent="scheduleEvent"
@@ -646,6 +636,89 @@
             :style="{ width: rightSideWidth }"
           >
             <slot name="availability-actions" />
+            <!-- Eager so the time zone is restored before the dialog is opened. -->
+            <v-dialog
+              v-if="!event.daysOnly || canUseAvailabilityProfiles"
+              v-model="calendarOptionsDialog"
+              width="500"
+              eager
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                  class="tw-mb-4 tw-border-gray"
+                  outlined
+                  v-bind="attrs"
+                  v-on="on"
+                >
+                  Calendar options
+                </v-btn>
+              </template>
+
+              <v-card>
+                <v-card-title class="tw-flex">
+                  <div>Calendar options</div>
+                  <v-spacer />
+                  <v-btn
+                    aria-label="Close the calendar options dialog"
+                    icon
+                    @click="calendarOptionsDialog = false"
+                  >
+                    <v-icon>mdi-close</v-icon>
+                  </v-btn>
+                </v-card-title>
+                <v-card-text class="tw-flex tw-flex-col tw-gap-5 tw-pb-8 tw-pt-2">
+                  <template v-if="!event.daysOnly">
+                    <TimezoneSelector
+                      v-model="curTimezone"
+                      :reference-date="timezoneReferenceDate"
+                      :compact="$vuetify.breakpoint.width < 440"
+                      class="tw-self-start"
+                      label="Time zone"
+                    />
+                    <v-select
+                      v-model="timeType"
+                      label="Time format"
+                      :items="timeTypeOptions"
+                      class="tw-w-36"
+                      dense
+                      hide-details
+                    />
+                  </template>
+                  <label
+                    v-if="canUseAvailabilityProfiles"
+                    class="tw-flex tw-w-fit tw-flex-col tw-gap-0.5 tw-text-sm"
+                  >
+                    Availability colors
+                    <select
+                      v-model="availabilityProfile"
+                      class="availability-profile-select"
+                      title="Choose the colors for individual availability. Group heatmaps stay the same."
+                    >
+                      <option value="stoplight">Stop Light</option>
+                      <option value="grayscale">Black &amp; white</option>
+                      <option value="blue">Shades of blue</option>
+                      <option value="green">Shades of green</option>
+                    </select>
+                  </label>
+
+                  <template v-if="showCalendarImportOptions">
+                    <v-divider />
+                    <AlertText v-if="isGroup">
+                      Buffer time and working hours apply only to this group.
+                    </AlertText>
+                    <BufferTimeSwitch
+                      :bufferTime.sync="bufferTime"
+                      :syncWithBackend="!isGroup"
+                    />
+                    <WorkingHoursToggle
+                      :workingHours.sync="workingHours"
+                      :timezone="curTimezone"
+                      :syncWithBackend="!isGroup"
+                    />
+                  </template>
+                </v-card-text>
+              </v-card>
+            </v-dialog>
             <!-- Show section on the right depending on some if conditions -->
             <template v-if="isSignUp">
               <div class="tw-mb-2 tw-text-lg tw-text-black">Slots</div>
@@ -798,67 +871,6 @@
                   </div>
                 </div>
 
-                <!-- Options section -->
-                <div
-                  v-if="!event.daysOnly && showCalendarOptions"
-                  ref="optionsSection"
-                >
-                  <ExpandableSection
-                    label="Options"
-                    :value="showEditOptions"
-                    @input="toggleShowEditOptions"
-                  >
-                    <div class="tw-flex tw-flex-col tw-gap-5 tw-pt-2.5">
-                      <v-dialog
-                        v-if="showCalendarOptions"
-                        v-model="calendarOptionsDialog"
-                        width="500"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-btn
-                            title="Choose calendars, working hours, and buffer settings"
-                            outlined
-                            class="tw-border-gray tw-text-sm"
-                            v-on="on"
-                            v-bind="attrs"
-                          >
-                            Calendar options...
-                          </v-btn>
-                        </template>
-
-                        <v-card>
-                          <v-card-title class="tw-flex">
-                            <div>Calendar options</div>
-                            <v-spacer />
-                            <v-btn title="Close the calendar options dialog" aria-label="Close the calendar options dialog" icon @click="calendarOptionsDialog = false">
-                              <v-icon>mdi-close</v-icon>
-                            </v-btn>
-                          </v-card-title>
-                          <v-card-text
-                            class="tw-flex tw-flex-col tw-gap-6 tw-pb-8 tw-pt-2"
-                          >
-                            <AlertText v-if="isGroup" class="-tw-mb-4">
-                              Calendar options will only updated for the current
-                              group
-                            </AlertText>
-
-                            <BufferTimeSwitch
-                              :bufferTime.sync="bufferTime"
-                              :syncWithBackend="!isGroup"
-                            />
-
-                            <WorkingHoursToggle
-                              :workingHours.sync="workingHours"
-                              :timezone="curTimezone"
-                              :syncWithBackend="!isGroup"
-                            />
-                          </v-card-text>
-                        </v-card>
-                      </v-dialog>
-                    </div>
-                  </ExpandableSection>
-                </div>
-
                 <!-- Remove availability button -->
                 <div
                   v-if="
@@ -957,8 +969,6 @@
           :event="event"
           :state="state"
           :states="states"
-          :cur-timezone.sync="curTimezone"
-          :timezone-reference-date="timezoneReferenceDate"
           :show-best-times.sync="showBestTimes"
           :hide-if-needed.sync="hideIfNeeded"
           :start-calendar-on-monday.sync="startCalendarOnMonday"
@@ -969,9 +979,6 @@
           :mobile-num-days.sync="mobileNumDays"
           :allow-schedule-event="allowScheduleEvent"
           :show-event-options="showEventOptions"
-          :time-type.sync="timeType"
-          :availability-profile="canUseAvailabilityProfiles ? availabilityProfile : null"
-          @update:availabilityProfile="availabilityProfile = $event"
           @toggleShowEventOptions="toggleShowEventOptions"
           @update:weekOffset="(val) => $emit('update:weekOffset', val)"
           @scheduleEvent="scheduleEvent"
@@ -1092,6 +1099,17 @@
 </template>
 
 <style scoped>
+.availability-profile-select {
+  appearance: auto;
+  min-height: 28px;
+  padding: 1px 4px;
+  color: var(--opentime-ink);
+  background: var(--opentime-surface);
+  border: 1px solid var(--opentime-border);
+  border-radius: 4px;
+  font: inherit;
+}
+
 .availability-profile-overlay {
   border-color: var(--availability-overlay-border);
 }
@@ -1183,7 +1201,7 @@ import ConfirmDetailsDialog from "./ConfirmDetailsDialog.vue"
 import ToolRow from "./ToolRow.vue"
 import RespondentsList from "./RespondentsList.vue"
 import GCalWeekSelector from "./GCalWeekSelector.vue"
-import ExpandableSection from "../ExpandableSection.vue"
+import TimezoneSelector from "./TimezoneSelector.vue"
 import WorkingHoursToggle from "./WorkingHoursToggle.vue"
 import AlertText from "../AlertText.vue"
 import Tooltip from "../Tooltip.vue"
@@ -1270,10 +1288,6 @@ export default {
       signUpBlocksToAddByDay: [], // The sign up blocks to be added after hitting 'save'
 
       /* Edit options */
-      showEditOptions:
-        localStorage["showEditOptions"] == undefined
-          ? false
-          : localStorage["showEditOptions"] == "true",
       availabilityType: availabilityTypes.AVAILABLE, // The current availability type
       availabilityProfile:
         localStorage.getItem("opentimeAvailabilityProfile") || "stoplight",
@@ -1314,6 +1328,10 @@ export default {
       timeType:
         localStorage["timeType"] ??
         (userPrefers12h() ? timeTypes.HOUR12 : timeTypes.HOUR24), // Whether 12-hour or 24-hour
+      timeTypeOptions: [
+        { text: "12h", value: timeTypes.HOUR12 },
+        { text: "24h", value: timeTypes.HOUR24 },
+      ],
       showCalendarEvents: false,
       showCalendarEventTitles: true,
       weekView: null,
@@ -1327,7 +1345,6 @@ export default {
       newGuestName: "",
 
       /* Variables for scrolling */
-      optionsVisible: false,
       calendarScrollLeft: 0, // The current scroll position of the calendar
       calendarMaxScroll: 0, // The maximum scroll amount of the calendar, scrolling to this point means we have scrolled to the end
       scrolledToRespondents: false, // whether we have scrolled to the respondents section
@@ -2489,8 +2506,10 @@ export default {
     showOverlayAvailabilityToggle() {
       return this.respondents.length > 0 && this.overlayAvailabilitiesEnabled
     },
-    showCalendarOptions() {
+    showCalendarImportOptions() {
       return (
+        this.state === this.states.EDIT_AVAILABILITY &&
+        !this.event.daysOnly &&
         !this.addingAvailabilityAsGuest &&
         this.calendarPermissionGranted &&
         (this.isGroup || (!this.isGroup && !this.userHasResponded))
@@ -4340,10 +4359,6 @@ export default {
       )
         this.state = this.defaultState
     },
-    toggleShowEditOptions() {
-      this.showEditOptions = !this.showEditOptions
-      localStorage["showEditOptions"] = this.showEditOptions
-    },
     toggleShowEventOptions() {
       this.showEventOptions = !this.showEventOptions
       localStorage["showEventOptions"] = this.showEventOptions
@@ -4370,13 +4385,6 @@ export default {
     },
     /** Checks whether certain elements are visible and sets variables accoringly */
     checkElementsVisible() {
-      const optionsSectionEl = this.$refs.optionsSection
-      if (optionsSectionEl) {
-        this.optionsVisible = isElementInViewport(optionsSectionEl, {
-          bottomOffset: -64,
-        })
-      }
-
       const respondentsListEl = this.$refs.respondentsList?.$el
       if (respondentsListEl) {
         this.scrolledToRespondents = isElementInViewport(respondentsListEl, {
@@ -5021,7 +5029,7 @@ export default {
     AlertText,
     AvailabilityTypeToggle,
     ColorLegend,
-    ExpandableSection,
+    TimezoneSelector,
     BufferTimeSwitch,
     UserAvatarContent,
     ZigZag,

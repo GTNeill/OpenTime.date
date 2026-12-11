@@ -7,6 +7,7 @@
     <div :class="`tw-mr-2 tw-mt-px ${labelColor}`">{{ label }}</div>
     <v-select
       id="timezone-select"
+      :aria-label="label"
       :value="value"
       @input="onChange"
       :items="timezones"
