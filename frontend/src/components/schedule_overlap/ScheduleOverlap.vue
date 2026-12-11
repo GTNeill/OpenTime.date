@@ -53,13 +53,6 @@
             {{ showCalendarEventTitles ? "Hide event titles" : "Show event titles" }}
           </v-btn>
         </div>
-        <ColorLegend
-          v-if="showProfilePreviewLegend"
-          class="tw-mb-2 tw-px-4"
-          :alternate-profile="usesShadedAvailability"
-          :dark-individual-colors="useDarkIndividualColors"
-          compact
-        />
         <p
           v-if="emptyWorkWeek"
           class="tw-m-4 tw-text-sm"
@@ -638,6 +631,13 @@
             :style="{ width: rightSideWidth }"
           >
             <slot name="availability-actions" />
+            <ColorLegend
+              v-if="showProfilePreviewLegend"
+              class="tw-mb-3"
+              :alternate-profile="usesShadedAvailability"
+              :dark-individual-colors="useDarkIndividualColors"
+              :compact="isPhone"
+            />
             <!-- Show section on the right depending on some if conditions -->
             <template v-if="isSignUp">
               <div class="tw-mb-2 tw-text-lg tw-text-black">Slots</div>

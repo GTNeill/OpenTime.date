@@ -1,7 +1,7 @@
 <template>
   <div>
     <div
-      class="tw-flex tw-min-h-[5rem] tw-flex-1 tw-flex-wrap tw-items-center tw-justify-center tw-text-sm sm:tw-mt-0 sm:tw-justify-between"
+      class="tw-flex tw-min-h-[5rem] tw-flex-wrap tw-items-center tw-justify-center tw-gap-x-3 tw-gap-y-2 tw-py-4 tw-text-sm sm:tw-justify-start"
     >
       <div
         :class="
@@ -9,37 +9,22 @@
             ? 'tw-justify-center'
             : 'tw-justify-between'
         "
-        class="tw-flex tw-flex-1 tw-basis-[min(100%,21rem)] tw-flex-wrap tw-gap-x-4 tw-gap-y-2 tw-py-4 sm:tw-justify-start sm:tw-gap-x-4"
+        class="tw-flex tw-max-w-full tw-flex-auto tw-flex-wrap tw-gap-x-4 tw-gap-y-2 sm:tw-justify-start"
       >
-        <!-- Select timezone -->
-        <div class="tw-flex tw-max-w-full tw-flex-wrap tw-items-center tw-gap-2" v-if="!event.daysOnly || availabilityProfile !== null">
+        <!-- Time zone and time format -->
+        <div
+          v-if="!event.daysOnly"
+          class="tw-flex tw-max-w-full tw-flex-wrap tw-items-center tw-gap-2"
+        >
           <TimezoneSelector
-            v-if="!event.daysOnly"
             :compact="$vuetify.breakpoint.width < 1024 && availabilityProfile !== null"
             :value="curTimezone"
             :reference-date="timezoneReferenceDate"
             @input="(val) => $emit('update:curTimezone', val)"
           />
-          <label
-            v-if="availabilityProfile !== null"
-            class="tw-flex tw-flex-col tw-gap-0.5 tw-text-xs tw-font-medium lg:tw-flex-row lg:tw-items-center lg:tw-gap-2"
-          >
-            Availability colors
-            <select
-              :value="availabilityProfile"
-              class="availability-profile-select"
-              title="Choose the colors for individual availability. Group heatmaps stay the same."
-              @change="$emit('update:availabilityProfile', $event.target.value)"
-            >
-              <option value="stoplight">Stop Light</option>
-              <option value="grayscale">Black &amp; white</option>
-              <option value="blue">Shades of blue</option>
-              <option value="green">Shades of green</option>
-            </select>
-          </label>
           <v-select
-            v-if="!event.daysOnly"
             :value="timeType"
+            aria-label="Time format"
             @input="$emit('update:timeType', $event)"
             :items="timeTypeOptions"
             :menu-props="{ auto: true }"
@@ -50,42 +35,6 @@
             hide-details
           />
         </div>
-        <div
-          v-if="isPhone && !event.daysOnly"
-          class="tw-flex tw-basis-full tw-items-center tw-gap-x-2 tw-py-4"
-        >
-          Show
-          <v-select
-            :value="mobileNumDays"
-            @input="$emit('update:mobileNumDays', $event)"
-            :items="mobileNumDaysOptions"
-            :menu-props="{ auto: true }"
-            item-text="label"
-            item-value="value"
-            class="-tw-mt-px tw-flex-none tw-shrink tw-basis-24 tw-text-sm"
-            dense
-            hide-details
-          />
-          at a time
-        </div>
-
-        <template v-if="state !== states.EDIT_AVAILABILITY && isPhone">
-          <EventOptions
-            class="tw-mt-2 tw-w-full"
-            :event="event"
-            :showBestTimes="showBestTimes"
-            @update:showBestTimes="(val) => $emit('update:showBestTimes', val)"
-            :hideIfNeeded="hideIfNeeded"
-            @update:hideIfNeeded="(val) => $emit('update:hideIfNeeded', val)"
-            :showEventOptions="showEventOptions"
-            @toggleShowEventOptions="$emit('toggleShowEventOptions')"
-            :startCalendarOnMonday="startCalendarOnMonday"
-            @update:startCalendarOnMonday="
-              (val) => $emit('update:startCalendarOnMonday', val)
-            "
-            :numResponses="numResponses"
-          />
-        </template>
         <template
           v-if="state === states.EDIT_AVAILABILITY && isWeekly && !isPhone"
         >
@@ -103,70 +52,128 @@
       </div>
 
       <div
-        v-if="showScheduleEventButton"
-        style="width: 181.5px"
-        class="tw-hidden sm:tw-flex"
+        v-if="availabilityProfile !== null || (showScheduleEventButton && !isPhone)"
+        class="tw-flex tw-max-w-full tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 sm:tw-ml-auto"
       >
-        <template v-if="state !== states.SCHEDULE_EVENT">
-          <v-btn
-            title="Start scheduling by picking a time on the grid"
-            outlined
-            class="tw-w-full tw-text-blue"
-            @click="(e) => $emit('scheduleEvent', e)"
+        <label
+          v-if="availabilityProfile !== null"
+          class="tw-flex tw-flex-none tw-flex-col tw-gap-0.5 tw-text-xs tw-font-medium"
+        >
+          Availability colors
+          <select
+            :value="availabilityProfile"
+            class="availability-profile-select"
+            title="Choose the colors for individual availability. Group heatmaps stay the same."
+            @change="$emit('update:availabilityProfile', $event.target.value)"
           >
-            <v-icon small>mdi-calendar-check</v-icon>
-            <span class="tw-ml-2">Schedule event</span>
-          </v-btn>
-        </template>
-        <template v-else>
-          <v-btn
-            title="Exit scheduling without creating an invitation"
-            outlined
-            class="tw-mr-1 tw-text-red"
-            @click="(e) => $emit('cancelScheduleEvent', e)"
-          >
-            Cancel
-          </v-btn>
-          <v-menu offset-y class="tw-z-20">
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                title="Start scheduling by picking a time on the grid"
-                :disabled="!allowScheduleEvent"
-                class="tw-bg-blue tw-text-white"
-                v-bind="attrs"
-                v-on="on"
-              >
-                Schedule
-              </v-btn>
-            </template>
-            <v-list dense>
-              <v-list-item title="Continue in Google Calendar" @click="(e) => $emit('confirmScheduleEvent', true)">
-                <v-img
-                  src="@/assets/gcal_logo.png"
-                  class="tw-mr-2 tw-flex-none"
-                  height="20"
-                  width="20"
-                />
-                <v-list-item-content>
-                  <v-list-item-title>Google Calendar</v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-              <v-list-item title="Continue in Outlook" @click="(e) => $emit('confirmScheduleEvent', false)">
-                <v-img
-                  src="@/assets/outlook_logo.svg"
-                  class="tw-mr-2 tw-flex-none"
-                  height="20"
-                  width="20"
-                />
-                <v-list-item-content>
-                  <v-list-item-title>Outlook</v-list-item-title>
-                </v-list-item-content>
-              </v-list-item>
-            </v-list>
-          </v-menu>
-        </template>
+            <option value="stoplight">Stop Light</option>
+            <option value="grayscale">Black &amp; white</option>
+            <option value="blue">Shades of blue</option>
+            <option value="green">Shades of green</option>
+          </select>
+        </label>
+        <div
+          v-if="showScheduleEventButton && !isPhone"
+          style="width: 181.5px"
+          class="tw-flex tw-flex-none"
+        >
+          <template v-if="state !== states.SCHEDULE_EVENT">
+            <v-btn
+              title="Start scheduling by picking a time on the grid"
+              outlined
+              class="tw-w-full tw-text-blue"
+              @click="(e) => $emit('scheduleEvent', e)"
+            >
+              <v-icon small>mdi-calendar-check</v-icon>
+              <span class="tw-ml-2">Schedule event</span>
+            </v-btn>
+          </template>
+          <template v-else>
+            <v-btn
+              title="Exit scheduling without creating an invitation"
+              outlined
+              class="tw-mr-1 tw-text-red"
+              @click="(e) => $emit('cancelScheduleEvent', e)"
+            >
+              Cancel
+            </v-btn>
+            <v-menu offset-y class="tw-z-20">
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                  title="Start scheduling by picking a time on the grid"
+                  :disabled="!allowScheduleEvent"
+                  class="tw-bg-blue tw-text-white"
+                  v-bind="attrs"
+                  v-on="on"
+                >
+                  Schedule
+                </v-btn>
+              </template>
+              <v-list dense>
+                <v-list-item title="Continue in Google Calendar" @click="(e) => $emit('confirmScheduleEvent', true)">
+                  <v-img
+                    src="@/assets/gcal_logo.png"
+                    class="tw-mr-2 tw-flex-none"
+                    height="20"
+                    width="20"
+                  />
+                  <v-list-item-content>
+                    <v-list-item-title>Google Calendar</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+                <v-list-item title="Continue in Outlook" @click="(e) => $emit('confirmScheduleEvent', false)">
+                  <v-img
+                    src="@/assets/outlook_logo.svg"
+                    class="tw-mr-2 tw-flex-none"
+                    height="20"
+                    width="20"
+                  />
+                  <v-list-item-content>
+                    <v-list-item-title>Outlook</v-list-item-title>
+                  </v-list-item-content>
+                </v-list-item>
+              </v-list>
+            </v-menu>
+          </template>
+        </div>
       </div>
     </div>
+    <div
+      v-if="isPhone && !event.daysOnly"
+      class="tw-flex tw-items-center tw-gap-x-2 tw-py-4 tw-text-sm"
+    >
+      Show
+      <v-select
+        :value="mobileNumDays"
+        @input="$emit('update:mobileNumDays', $event)"
+        :items="mobileNumDaysOptions"
+        :menu-props="{ auto: true }"
+        item-text="label"
+        item-value="value"
+        class="-tw-mt-px tw-flex-none tw-shrink tw-basis-24 tw-text-sm"
+        dense
+        hide-details
+      />
+      at a time
+    </div>
+
+    <template v-if="state !== states.EDIT_AVAILABILITY && isPhone">
+      <EventOptions
+        class="tw-mt-2 tw-w-full tw-text-sm"
+        :event="event"
+        :showBestTimes="showBestTimes"
+        @update:showBestTimes="(val) => $emit('update:showBestTimes', val)"
+        :hideIfNeeded="hideIfNeeded"
+        @update:hideIfNeeded="(val) => $emit('update:hideIfNeeded', val)"
+        :showEventOptions="showEventOptions"
+        @toggleShowEventOptions="$emit('toggleShowEventOptions')"
+        :startCalendarOnMonday="startCalendarOnMonday"
+        @update:startCalendarOnMonday="
+          (val) => $emit('update:startCalendarOnMonday', val)
+        "
+        :numResponses="numResponses"
+      />
+    </template>
   </div>
 </template>
 
