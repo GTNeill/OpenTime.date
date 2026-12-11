@@ -179,13 +179,9 @@
                   :week-offset="weekOffset"
                   :num-responses="respondents.length"
                   :mobile-num-days.sync="mobileNumDays"
-                  :allow-schedule-event="allowScheduleEvent"
                   :show-event-options="showEventOptions"
                   @toggleShowEventOptions="toggleShowEventOptions"
                   @update:weekOffset="(val) => $emit('update:weekOffset', val)"
-                  @scheduleEvent="scheduleEvent"
-                  @cancelScheduleEvent="cancelScheduleEvent"
-                  @confirmScheduleEvent="confirmScheduleEvent"
                 />
               </div>
             </template>
@@ -601,13 +597,9 @@
                   :week-offset="weekOffset"
                   :num-responses="respondents.length"
                   :mobile-num-days.sync="mobileNumDays"
-                  :allow-schedule-event="allowScheduleEvent"
                   :show-event-options="showEventOptions"
                   @toggleShowEventOptions="toggleShowEventOptions"
                   @update:weekOffset="(val) => $emit('update:weekOffset', val)"
-                  @scheduleEvent="scheduleEvent"
-                  @cancelScheduleEvent="cancelScheduleEvent"
-                  @confirmScheduleEvent="confirmScheduleEvent"
                 />
               </div>
 
@@ -635,6 +627,66 @@
             class="tw-px-4 tw-py-4 sm:tw-sticky sm:tw-top-16 sm:tw-flex-none sm:tw-self-start sm:tw-py-0 sm:tw-pl-0 sm:tw-pr-0 sm:tw-pt-14"
             :style="{ width: rightSideWidth }"
           >
+            <div v-if="showDesktopScheduleActions" class="tw-mb-2 tw-flex tw-w-fit tw-items-center">
+              <template v-if="!scheduling">
+                <v-btn
+                  title="Start scheduling by picking a time on the grid"
+                  outlined
+                  class="tw-text-blue"
+                  @click="scheduleEvent"
+                >
+                  <v-icon small>mdi-calendar-check</v-icon>
+                  <span class="tw-ml-2">Schedule event</span>
+                </v-btn>
+              </template>
+              <template v-else>
+                <v-btn
+                  title="Exit scheduling without creating an invitation"
+                  outlined
+                  class="tw-mr-1 tw-text-red"
+                  @click="cancelScheduleEvent"
+                >
+                  Cancel
+                </v-btn>
+                <v-menu offset-y class="tw-z-20">
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-btn
+                      title="Start scheduling by picking a time on the grid"
+                      :disabled="!allowScheduleEvent"
+                      class="tw-bg-blue tw-text-white"
+                      v-bind="attrs"
+                      v-on="on"
+                    >
+                      Schedule
+                    </v-btn>
+                  </template>
+                  <v-list dense>
+                    <v-list-item title="Continue in Google Calendar" @click="confirmScheduleEvent(true)">
+                      <v-img
+                        src="@/assets/gcal_logo.png"
+                        class="tw-mr-2 tw-flex-none"
+                        height="20"
+                        width="20"
+                      />
+                      <v-list-item-content>
+                        <v-list-item-title>Google Calendar</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                    <v-list-item title="Continue in Outlook" @click="confirmScheduleEvent(false)">
+                      <v-img
+                        src="@/assets/outlook_logo.svg"
+                        class="tw-mr-2 tw-flex-none"
+                        height="20"
+                        width="20"
+                      />
+                      <v-list-item-content>
+                        <v-list-item-title>Outlook</v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-list>
+                </v-menu>
+              </template>
+            </div>
             <slot name="availability-actions" />
             <!-- Show section on the right depending on some if conditions -->
             <template v-if="isSignUp">
@@ -977,13 +1029,9 @@
           :week-offset="weekOffset"
           :num-responses="respondents.length"
           :mobile-num-days.sync="mobileNumDays"
-          :allow-schedule-event="allowScheduleEvent"
           :show-event-options="showEventOptions"
           @toggleShowEventOptions="toggleShowEventOptions"
           @update:weekOffset="(val) => $emit('update:weekOffset', val)"
-          @scheduleEvent="scheduleEvent"
-          @cancelScheduleEvent="cancelScheduleEvent"
-          @confirmScheduleEvent="confirmScheduleEvent"
         />
 
         <!-- Fixed bottom section for mobile -->
@@ -1402,6 +1450,15 @@ export default {
       return !this.startCalendarOnMonday
         ? ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
         : ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+    },
+    showDesktopScheduleActions() {
+      return (
+        !this.isPhone &&
+        !this.event.daysOnly &&
+        this.respondents.length > 0 &&
+        this.state !== this.states.EDIT_AVAILABILITY &&
+        (this.isGuestEvent || this.isOwner)
+      )
     },
     /** Only allow scheduling when a curScheduledEvent exists */
     allowScheduleEvent() {
