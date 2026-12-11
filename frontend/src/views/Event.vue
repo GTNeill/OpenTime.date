@@ -322,13 +322,8 @@
               <span class="tw-font-medium">Desired meeting length:</span>
               {{ meetingLengthLabel }}
             </p>
-            <EventDescription
-              :event.sync="event"
-              :meeting-purpose="!isGroup && !isSignUp"
-              :can-edit="!isGroup && !isSignUp ? canEmailInvite : event.ownerId != 0 && canEdit"
-            />
             <div
-              v-if="canEmailInvite && !isEditing && !isScheduling"
+              v-if="canEmailInvite"
               class="tw-mt-2 tw-flex tw-flex-wrap tw-items-center tw-gap-2"
             >
               <v-btn
@@ -349,6 +344,11 @@
                 Copy invite
               </v-btn>
             </div>
+            <EventDescription
+              :event.sync="event"
+              :meeting-purpose="!isGroup && !isSignUp"
+              :can-edit="!isGroup && !isSignUp ? canEmailInvite : event.ownerId != 0 && canEdit"
+            />
           </div>
 
           <!-- Calendar -->
