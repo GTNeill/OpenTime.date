@@ -12,8 +12,10 @@
         style="-webkit-touch-callout: none"
       >
         <div
-          v-if="canUseCalendarWeek || canToggleCalendarEventTitles"
+          v-if="canUseCalendarWeek || canToggleCalendarEventTitles || showProfilePreviewLegend"
           class="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-px-4"
+          :class="{ 'sm:tw-pr-[var(--calendar-toolbar-right)]': showProfilePreviewLegend }"
+          :style="{ '--calendar-toolbar-right': calendarToolbarRightInset }"
         >
           <v-btn
             v-if="canUseCalendarWeek"
@@ -52,6 +54,13 @@
             </v-icon>
             {{ showCalendarEventTitles ? "Hide event titles" : "Show event titles" }}
           </v-btn>
+          <ColorLegend
+            v-if="showProfilePreviewLegend"
+            class="tw-ml-auto tw-justify-end"
+            :alternate-profile="usesShadedAvailability"
+            :dark-individual-colors="useDarkIndividualColors"
+            compact
+          />
         </div>
         <p
           v-if="emptyWorkWeek"
@@ -631,13 +640,6 @@
             :style="{ width: rightSideWidth }"
           >
             <slot name="availability-actions" />
-            <ColorLegend
-              v-if="showProfilePreviewLegend"
-              class="tw-mb-3"
-              :alternate-profile="usesShadedAvailability"
-              :dark-individual-colors="useDarkIndividualColors"
-              :compact="isPhone"
-            />
             <!-- Show section on the right depending on some if conditions -->
             <template v-if="isSignUp">
               <div class="tw-mb-2 tw-text-lg tw-text-black">Slots</div>
@@ -1371,6 +1373,10 @@ export default {
     rightSideWidth() {
       if (this.isPhone) return "100%"
       return this.isSignUp ? "18rem" : "13rem"
+    },
+    calendarToolbarRightInset() {
+      // Skip the sidebar and calendar padding; timed polls also have a 28px pager gutter.
+      return `calc(${this.rightSideWidth} + ${this.event.daysOnly ? "1rem" : "2.75rem"})`
     },
     /** Returns the days of the week in the correct order */
     daysOfWeek() {
