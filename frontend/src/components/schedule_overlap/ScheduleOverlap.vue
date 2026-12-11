@@ -859,7 +859,7 @@
                   </ExpandableSection>
                 </div>
 
-                <!-- Delete availability button -->
+                <!-- Remove availability button -->
                 <div
                   v-if="
                     (!addingAvailabilityAsGuest && userHasResponded) ||
@@ -877,7 +877,7 @@
                         v-on="on"
                         class="tw-cursor-pointer tw-text-sm tw-text-red"
                       >
-                        {{ !isGroup ? "Delete availability" : "Leave group" }}
+                        {{ !isGroup ? "Remove my availability" : "Leave group" }}
                       </span>
                     </template>
 
@@ -887,7 +887,7 @@
                         >Are you sure you want to
                         {{
                           !isGroup
-                            ? "delete your availability from this event?"
+                            ? "remove your availability from this event?"
                             : "leave this group?"
                         }}</v-card-text
                       >
@@ -897,14 +897,14 @@
                           >Cancel</v-btn
                         >
                         <v-btn
-                          :title="isGroup ? 'Leave this availability group' : 'Delete your availability response'"
+                          :title="isGroup ? 'Leave this availability group' : 'Remove your availability response'"
                           text
                           color="error"
                           @click="
                             $emit('deleteAvailability')
                             deleteAvailabilityDialog = false
                           "
-                          >{{ !isGroup ? "Delete" : "Leave" }}</v-btn
+                          >{{ !isGroup ? "Remove" : "Leave" }}</v-btn
                         >
                       </v-card-actions>
                     </v-card>
