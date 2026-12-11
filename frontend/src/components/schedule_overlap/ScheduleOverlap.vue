@@ -636,89 +636,6 @@
             :style="{ width: rightSideWidth }"
           >
             <slot name="availability-actions" />
-            <!-- Eager so the time zone is restored before the dialog is opened. -->
-            <v-dialog
-              v-if="!event.daysOnly || canUseAvailabilityProfiles"
-              v-model="calendarOptionsDialog"
-              width="500"
-              eager
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                  class="tw-mb-4 tw-border-gray"
-                  outlined
-                  v-bind="attrs"
-                  v-on="on"
-                >
-                  Calendar options
-                </v-btn>
-              </template>
-
-              <v-card>
-                <v-card-title class="tw-flex">
-                  <div>Calendar options</div>
-                  <v-spacer />
-                  <v-btn
-                    aria-label="Close the calendar options dialog"
-                    icon
-                    @click="calendarOptionsDialog = false"
-                  >
-                    <v-icon>mdi-close</v-icon>
-                  </v-btn>
-                </v-card-title>
-                <v-card-text class="tw-flex tw-flex-col tw-gap-5 tw-pb-8 tw-pt-2">
-                  <template v-if="!event.daysOnly">
-                    <TimezoneSelector
-                      v-model="curTimezone"
-                      :reference-date="timezoneReferenceDate"
-                      :compact="$vuetify.breakpoint.width < 440"
-                      class="tw-self-start"
-                      label="Time zone"
-                    />
-                    <v-select
-                      v-model="timeType"
-                      label="Time format"
-                      :items="timeTypeOptions"
-                      class="tw-w-36"
-                      dense
-                      hide-details
-                    />
-                  </template>
-                  <label
-                    v-if="canUseAvailabilityProfiles"
-                    class="tw-flex tw-w-fit tw-flex-col tw-gap-0.5 tw-text-sm"
-                  >
-                    Availability colors
-                    <select
-                      v-model="availabilityProfile"
-                      class="availability-profile-select"
-                      title="Choose the colors for individual availability. Group heatmaps stay the same."
-                    >
-                      <option value="stoplight">Stop Light</option>
-                      <option value="grayscale">Black &amp; white</option>
-                      <option value="blue">Shades of blue</option>
-                      <option value="green">Shades of green</option>
-                    </select>
-                  </label>
-
-                  <template v-if="showCalendarImportOptions">
-                    <v-divider />
-                    <AlertText v-if="isGroup">
-                      Buffer time and working hours apply only to this group.
-                    </AlertText>
-                    <BufferTimeSwitch
-                      :bufferTime.sync="bufferTime"
-                      :syncWithBackend="!isGroup"
-                    />
-                    <WorkingHoursToggle
-                      :workingHours.sync="workingHours"
-                      :timezone="curTimezone"
-                      :syncWithBackend="!isGroup"
-                    />
-                  </template>
-                </v-card-text>
-              </v-card>
-            </v-dialog>
             <!-- Show section on the right depending on some if conditions -->
             <template v-if="isSignUp">
               <div class="tw-mb-2 tw-text-lg tw-text-black">Slots</div>
@@ -960,6 +877,89 @@
                 />
               </template>
             </template>
+            <!-- Eager so the time zone is restored before the dialog is opened. -->
+            <v-dialog
+              v-if="!event.daysOnly || canUseAvailabilityProfiles"
+              v-model="calendarOptionsDialog"
+              width="500"
+              eager
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                  class="tw-mt-4 tw-border-gray"
+                  outlined
+                  v-bind="attrs"
+                  v-on="on"
+                >
+                  Calendar options
+                </v-btn>
+              </template>
+
+              <v-card>
+                <v-card-title class="tw-flex">
+                  <div>Calendar options</div>
+                  <v-spacer />
+                  <v-btn
+                    aria-label="Close the calendar options dialog"
+                    icon
+                    @click="calendarOptionsDialog = false"
+                  >
+                    <v-icon>mdi-close</v-icon>
+                  </v-btn>
+                </v-card-title>
+                <v-card-text class="tw-flex tw-flex-col tw-gap-5 tw-pb-8 tw-pt-2">
+                  <template v-if="!event.daysOnly">
+                    <TimezoneSelector
+                      v-model="curTimezone"
+                      :reference-date="timezoneReferenceDate"
+                      :compact="$vuetify.breakpoint.width < 440"
+                      class="tw-self-start"
+                      label="Time zone"
+                    />
+                    <v-select
+                      v-model="timeType"
+                      label="Time format"
+                      :items="timeTypeOptions"
+                      class="tw-w-36"
+                      dense
+                      hide-details
+                    />
+                  </template>
+                  <label
+                    v-if="canUseAvailabilityProfiles"
+                    class="tw-flex tw-w-fit tw-flex-col tw-gap-0.5 tw-text-sm"
+                  >
+                    Availability colors
+                    <select
+                      v-model="availabilityProfile"
+                      class="availability-profile-select"
+                      title="Choose the colors for individual availability. Group heatmaps stay the same."
+                    >
+                      <option value="stoplight">Stop Light</option>
+                      <option value="grayscale">Black &amp; white</option>
+                      <option value="blue">Shades of blue</option>
+                      <option value="green">Shades of green</option>
+                    </select>
+                  </label>
+
+                  <template v-if="showCalendarImportOptions">
+                    <v-divider />
+                    <AlertText v-if="isGroup">
+                      Buffer time and working hours apply only to this group.
+                    </AlertText>
+                    <BufferTimeSwitch
+                      :bufferTime.sync="bufferTime"
+                      :syncWithBackend="!isGroup"
+                    />
+                    <WorkingHoursToggle
+                      :workingHours.sync="workingHours"
+                      :timezone="curTimezone"
+                      :syncWithBackend="!isGroup"
+                    />
+                  </template>
+                </v-card-text>
+              </v-card>
+            </v-dialog>
           </div>
         </div>
 
