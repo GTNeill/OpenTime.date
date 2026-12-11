@@ -11,7 +11,8 @@
       @input="onChange"
       :items="timezones"
       :menu-props="{ auto: true }"
-      class="tw-z-20 -tw-mt-px tw-w-52 tw-text-sm"
+      class="tw-z-20 -tw-mt-px tw-text-sm"
+      :class="compact ? 'tw-w-28' : 'tw-w-52'"
       dense
       color="#219653"
       item-color="green"
@@ -56,6 +57,7 @@ export default {
     label: { type: String, default: "Shown in" },
     labelColor: { type: String, default: "" },
     referenceDate: { type: Date, default: null },
+    compact: Boolean,
   },
 
   created() {

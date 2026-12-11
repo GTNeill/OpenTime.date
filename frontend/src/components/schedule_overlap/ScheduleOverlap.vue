@@ -12,29 +12,9 @@
         style="-webkit-touch-callout: none"
       >
         <div
-          v-if="
-            canUseAvailabilityProfiles ||
-            canUseCalendarWeek ||
-            canToggleCalendarEventTitles
-          "
-          class="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-justify-end tw-gap-2 tw-px-4"
+          v-if="canUseCalendarWeek || canToggleCalendarEventTitles"
+          class="tw-mb-2 tw-flex tw-flex-wrap tw-items-center tw-gap-2 tw-px-4"
         >
-          <label
-            v-if="canUseAvailabilityProfiles"
-            class="tw-mr-auto tw-flex tw-items-center tw-gap-2 tw-text-xs tw-font-medium"
-          >
-            Availability colors
-            <select
-              v-model="availabilityProfile"
-              class="availability-profile-select"
-              title="Choose the colors for individual availability. Group heatmaps stay the same."
-            >
-              <option value="stoplight">Stop Light</option>
-              <option value="grayscale">Black &amp; white</option>
-              <option value="blue">Shades of blue</option>
-              <option value="green">Shades of green</option>
-            </select>
-          </label>
           <v-btn
             v-if="canUseCalendarWeek"
             outlined
@@ -196,6 +176,8 @@
                   :allow-schedule-event="allowScheduleEvent"
                   :show-event-options="showEventOptions"
                   :time-type.sync="timeType"
+                  :availability-profile="canUseAvailabilityProfiles ? availabilityProfile : null"
+                  @update:availabilityProfile="availabilityProfile = $event"
                   @toggleShowEventOptions="toggleShowEventOptions"
                   @update:weekOffset="(val) => $emit('update:weekOffset', val)"
                   @scheduleEvent="scheduleEvent"
@@ -621,6 +603,8 @@
                   :allow-schedule-event="allowScheduleEvent"
                   :show-event-options="showEventOptions"
                   :time-type.sync="timeType"
+                  :availability-profile="canUseAvailabilityProfiles ? availabilityProfile : null"
+                  @update:availabilityProfile="availabilityProfile = $event"
                   @toggleShowEventOptions="toggleShowEventOptions"
                   @update:weekOffset="(val) => $emit('update:weekOffset', val)"
                   @scheduleEvent="scheduleEvent"
@@ -653,6 +637,7 @@
             class="tw-px-4 tw-py-4 sm:tw-sticky sm:tw-top-16 sm:tw-flex-none sm:tw-self-start sm:tw-py-0 sm:tw-pl-0 sm:tw-pr-0 sm:tw-pt-14"
             :style="{ width: rightSideWidth }"
           >
+            <slot name="availability-actions" />
             <!-- Show section on the right depending on some if conditions -->
             <template v-if="isSignUp">
               <div class="tw-mb-2 tw-text-lg tw-text-black">Slots</div>
@@ -984,6 +969,8 @@
           :allow-schedule-event="allowScheduleEvent"
           :show-event-options="showEventOptions"
           :time-type.sync="timeType"
+          :availability-profile="canUseAvailabilityProfiles ? availabilityProfile : null"
+          @update:availabilityProfile="availabilityProfile = $event"
           @toggleShowEventOptions="toggleShowEventOptions"
           @update:weekOffset="(val) => $emit('update:weekOffset', val)"
           @scheduleEvent="scheduleEvent"
@@ -1104,17 +1091,6 @@
 </template>
 
 <style scoped>
-.availability-profile-select {
-  appearance: auto;
-  min-height: 28px;
-  padding: 1px 4px;
-  color: var(--opentime-ink);
-  background: var(--opentime-surface);
-  border: 1px solid var(--opentime-border);
-  border-radius: 4px;
-  font: inherit;
-}
-
 .availability-profile-overlay {
   border-color: var(--availability-overlay-border);
 }

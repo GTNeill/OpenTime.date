@@ -1,7 +1,7 @@
 <template>
   <div>
     <div
-      class="tw-flex tw-min-h-[5rem] tw-flex-1 tw-items-center tw-justify-center tw-text-sm sm:tw-mt-0 sm:tw-justify-between"
+      class="tw-flex tw-min-h-[5rem] tw-flex-1 tw-flex-wrap tw-items-center tw-justify-center tw-text-sm sm:tw-mt-0 sm:tw-justify-between"
     >
       <div
         :class="
@@ -9,17 +9,36 @@
             ? 'tw-justify-center'
             : 'tw-justify-between'
         "
-        class="tw-flex tw-flex-1 tw-flex-wrap tw-gap-x-4 tw-gap-y-2 tw-py-4 sm:tw-justify-start sm:tw-gap-x-4"
+        class="tw-flex tw-flex-1 tw-basis-[min(100%,21rem)] tw-flex-wrap tw-gap-x-4 tw-gap-y-2 tw-py-4 sm:tw-justify-start sm:tw-gap-x-4"
       >
         <!-- Select timezone -->
-        <div v-if="!event.daysOnly" class="tw-flex tw-items-center tw-gap-2">
+        <div class="tw-flex tw-max-w-full tw-flex-wrap tw-items-center tw-gap-2" v-if="!event.daysOnly || availabilityProfile !== null">
           <TimezoneSelector
-            class="tw-w-full sm:tw-w-[unset]"
+            v-if="!event.daysOnly"
+            :compact="$vuetify.breakpoint.width < 1024 && availabilityProfile !== null"
             :value="curTimezone"
             :reference-date="timezoneReferenceDate"
             @input="(val) => $emit('update:curTimezone', val)"
           />
+          <label
+            v-if="availabilityProfile !== null"
+            class="tw-flex tw-flex-col tw-gap-0.5 tw-text-xs tw-font-medium lg:tw-flex-row lg:tw-items-center lg:tw-gap-2"
+          >
+            Availability colors
+            <select
+              :value="availabilityProfile"
+              class="availability-profile-select"
+              title="Choose the colors for individual availability. Group heatmaps stay the same."
+              @change="$emit('update:availabilityProfile', $event.target.value)"
+            >
+              <option value="stoplight">Stop Light</option>
+              <option value="grayscale">Black &amp; white</option>
+              <option value="blue">Shades of blue</option>
+              <option value="green">Shades of green</option>
+            </select>
+          </label>
           <v-select
+            v-if="!event.daysOnly"
             :value="timeType"
             @input="$emit('update:timeType', $event)"
             :items="timeTypeOptions"
@@ -180,6 +199,7 @@ export default {
     allowScheduleEvent: { type: Boolean, required: true },
     showEventOptions: { type: Boolean, required: true },
     timeType: { type: String, required: true },
+    availabilityProfile: { type: String, default: null },
   },
 
   components: {
@@ -222,3 +242,16 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.availability-profile-select {
+  appearance: auto;
+  min-height: 28px;
+  padding: 1px 4px;
+  color: var(--opentime-ink);
+  background: var(--opentime-surface);
+  border: 1px solid var(--opentime-border);
+  border-radius: 4px;
+  font: inherit;
+}
+</style>

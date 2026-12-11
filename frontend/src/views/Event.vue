@@ -151,21 +151,28 @@
           :class="isTimedPoll && 'min-[1720px]:tw-w-3/5 min-[1720px]:tw-max-w-none'"
         >
           <div v-if="!isSettingSpecificTimes" class="tw-mx-4">
-            <!-- Title and copy link -->
-            <div class="tw-flex tw-items-center tw-text-black">
-              <div>
+            <!-- Title and sharing controls -->
+            <div class="tw-flex tw-flex-wrap tw-items-start tw-gap-2 tw-text-black">
+              <div class="tw-min-w-0 tw-flex-[1_1_9rem]">
                 <div
                   class="sm:mb-2 tw-flex tw-flex-wrap tw-items-center tw-gap-x-4 tw-gap-y-2"
                 >
-                  <div
-                    class="tw-text-xl sm:tw-text-3xl"
-                    :class="
-                      canEdit &&
-                      '-tw-mx-2 -tw-my-1 tw-cursor-pointer tw-rounded tw-px-2 tw-py-1 tw-transition-all hover:tw-bg-light-gray'
-                    "
-                    @click="canEdit && editEvent()"
-                  >
-                    {{ event.name }}
+                  <div class="tw-flex tw-min-w-0 tw-items-baseline tw-gap-1">
+                    <h1 class="tw-min-w-0 tw-break-words tw-text-xl tw-font-normal sm:tw-text-3xl">
+                      {{ event.name }}
+                    </h1>
+                    <v-btn
+                      v-if="canEdit"
+                      id="edit-event-btn"
+                      :title="isGroup ? 'Edit group' : 'Edit event'"
+                      :aria-label="isGroup ? 'Edit group' : 'Edit event'"
+                      class="tw-flex-none tw-text-green"
+                      icon
+                      small
+                      @click="editEvent"
+                    >
+                      <v-icon small aria-hidden="true">mdi-pencil</v-icon>
+                    </v-btn>
                   </div>
                   <v-chip
                     v-if="event.when2meetHref?.length > 0"
@@ -193,27 +200,11 @@
                     </HelpDialog>
                   </template>
                 </div>
-                <div class="tw-flex tw-items-baseline tw-gap-1">
-                  <div
-                    class="tw-text-sm tw-font-normal tw-text-very-dark-gray sm:tw-text-base"
-                  >
-                    {{ dateString }}
-                  </div>
-                  <template v-if="canEdit">
-                    <v-btn
-                      :title="isGroup ? 'Change the group details' : 'Change the event details'"
-                      id="edit-event-btn"
-                      @click="editEvent"
-                      class="tw-px-2 tw-text-sm tw-text-green"
-                      text
-                    >
-                      Edit {{ isGroup ? "group" : "event" }}
-                    </v-btn>
-                  </template>
+                <div class="tw-text-sm tw-font-normal tw-text-very-dark-gray sm:tw-text-base">
+                  {{ dateString }}
                 </div>
               </div>
-              <v-spacer />
-              <div class="tw-flex tw-flex-row tw-items-center tw-gap-2.5">
+              <div class="tw-ml-auto tw-flex tw-max-w-full tw-flex-wrap tw-items-center tw-justify-end tw-gap-2" role="group" :aria-label="isGroup ? 'Group controls' : 'Share this event'">
                 <div v-if="isGroup">
                   <v-btn
                     title="Jump to the current week"
@@ -262,55 +253,30 @@
                   </v-btn>
                 </div>
                 <div
-                  v-if="!isPhone && (!isSignUp || canEdit)"
-                  class="tw-flex tw-w-40"
+                  v-if="canEmailInvite"
+                  class="tw-flex tw-flex-wrap tw-justify-end tw-gap-2"
                 >
-                  <template v-if="!isEditing">
-                    <v-btn
-                      title="Edit this guest’s availability"
-                      v-if="!isGroup && !authUser && selectedGuestRespondent"
-                      min-width="10.25rem"
-                      class="tw-bg-green tw-text-white tw-transition-opacity"
-                      :style="{ opacity: availabilityBtnOpacity }"
-                      @click="editGuestAvailability"
-                    >
-                      {{
-                        event.blindAvailabilityEnabled
-                          ? "Edit availability"
-                          : `Edit ${selectedGuestRespondent}'s availability`
-                      }}
-                    </v-btn>
-                    <v-btn
-                      :title="actionButtonText + ' on the calendar grid'"
-                      v-else
-                      width="10.25rem"
-                      class="tw-text-white tw-transition-opacity"
-                      :class="'tw-bg-green'"
-                      :disabled="loading && !userHasResponded"
-                      :style="{ opacity: availabilityBtnOpacity }"
-                      @click="() => addAvailability()"
-                    >
-                      {{ actionButtonText }}
-                    </v-btn>
-                  </template>
-                  <template v-else>
-                    <v-btn
-                      title="Discard unsaved availability edits"
-                      class="tw-mr-1 tw-w-20 tw-text-red"
-                      @click="cancelEditing"
-                      outlined
-                    >
-                      Cancel
-                    </v-btn>
-                    <v-btn
-                      title="Save your changes to the poll"
-                      class="tw-w-20 tw-text-white"
-                      :class="'tw-bg-green'"
-                      @click="() => saveChanges()"
-                    >
-                      Save
-                    </v-btn></template
+                  <v-btn
+                    :href="inviteEmailHref"
+                    title="Open a draft invitation in your email app"
+                    aria-label="Email invite"
+                    :icon="isPhone"
+                    :outlined="!isPhone"
+                    class="tw-text-green"
                   >
+                    <v-icon :small="!isPhone" :left="!isPhone" aria-hidden="true">mdi-email-outline</v-icon>
+                    <span v-if="!isPhone">Email invite</span>
+                  </v-btn>
+                  <v-btn
+                    title="Copy the invite subject and message"
+                    aria-label="Copy invite"
+                    :icon="isPhone"
+                    text
+                    @click="copyInvite"
+                  >
+                    <v-icon :small="!isPhone" :left="!isPhone" aria-hidden="true">mdi-content-copy</v-icon>
+                    <span v-if="!isPhone">Copy invite</span>
+                  </v-btn>
                 </div>
               </div>
             </div>
@@ -322,28 +288,6 @@
               <span class="tw-font-medium">Desired meeting length:</span>
               {{ meetingLengthLabel }}
             </p>
-            <div
-              v-if="canEmailInvite"
-              class="tw-mt-2 tw-flex tw-flex-wrap tw-items-center tw-gap-2"
-            >
-              <v-btn
-                :href="inviteEmailHref"
-                title="Open a draft invitation in your email app"
-                outlined
-                class="tw-text-green"
-              >
-                <v-icon small left aria-hidden="true">mdi-email-outline</v-icon>
-                Email invite
-              </v-btn>
-              <v-btn
-                title="Copy the invite subject and message"
-                text
-                @click="copyInvite"
-              >
-                <v-icon small left aria-hidden="true">mdi-content-copy</v-icon>
-                Copy invite
-              </v-btn>
-            </div>
             <EventDescription
               :event.sync="event"
               :meeting-purpose="!isGroup && !isSignUp"
@@ -373,7 +317,56 @@
             @deleteAvailability="deleteAvailability"
             @setCurGuestId="(id) => (curGuestId = id)"
             @signUpForBlock="initiateSignUpFlow"
-          />
+          >
+            <template v-slot:availability-actions>
+              <div
+                v-if="!isPhone && !isSettingSpecificTimes && (!isSignUp || canEdit)"
+                class="tw-mb-4 tw-flex tw-flex-wrap tw-gap-1"
+              >
+                <template v-if="!isEditing">
+                  <v-btn
+                    title="Edit this guest’s availability"
+                    v-if="!isGroup && !authUser && selectedGuestRespondent"
+                    class="tw-max-w-full tw-bg-green tw-text-white tw-transition-opacity"
+                    :style="{ opacity: availabilityBtnOpacity }"
+                    @click="editGuestAvailability"
+                  >
+                    <span class="tw-block tw-max-w-[10rem] tw-truncate">
+                      {{ guestActionButtonText }}
+                    </span>
+                  </v-btn>
+                  <v-btn
+                    :title="actionButtonText + ' on the calendar grid'"
+                    v-else
+                    width="10.25rem"
+                    class="tw-bg-green tw-text-white tw-transition-opacity"
+                    :disabled="loading && !userHasResponded"
+                    :style="{ opacity: availabilityBtnOpacity }"
+                    @click="() => addAvailability()"
+                  >
+                    {{ actionButtonText }}
+                  </v-btn>
+                </template>
+                <template v-else>
+                  <v-btn
+                    title="Discard unsaved availability edits"
+                    class="tw-w-20 tw-text-red"
+                    @click="cancelEditing"
+                    outlined
+                  >
+                    Cancel
+                  </v-btn>
+                  <v-btn
+                    title="Save your changes to the poll"
+                    class="tw-w-20 tw-bg-green tw-text-white"
+                    @click="() => saveChanges()"
+                  >
+                    Save
+                  </v-btn>
+                </template>
+              </div>
+            </template>
+          </ScheduleOverlap>
         </div>
       </div>
 
@@ -421,7 +414,7 @@
               :style="{ opacity: availabilityBtnOpacity }"
               @click="editGuestAvailability"
             >
-              {{ mobileGuestActionButtonText }}
+              {{ guestActionButtonText }}
             </v-btn>
             <v-btn
               :title="mobileActionButtonText + ' on the calendar grid'"
@@ -691,7 +684,7 @@ export default {
       else if (this.userHasResponded || this.isGroup) return "Edit availability"
       return "Add availability"
     },
-    mobileGuestActionButtonText() {
+    guestActionButtonText() {
       return this.event.blindAvailabilityEnabled
         ? "Edit availability"
         : `Edit ${this.selectedGuestRespondent}'s availability`
