@@ -1,5 +1,6 @@
 [
   { "path": "/", "name": "landing" },
   { "path": "/about", "name": "about" },
-  { "path": "/privacy-policy", "name": "privacy-policy" }
+  { "path": "/privacy-policy", "name": "privacy-policy" },
+  { "path": "/terms-of-use", "name": "terms-of-use" }
 ]

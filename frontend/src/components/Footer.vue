@@ -8,6 +8,7 @@
       <nav aria-label="Footer">
         <v-btn title="Learn about OpenTime.date and the original Timeful project" text small :to="{ name: 'about' }">About</v-btn>
         <v-btn title="Read how OpenTime.date handles your information" text small :to="{ name: 'privacy-policy' }">Privacy Policy</v-btn>
+        <v-btn title="Read the terms for using OpenTime.date" text small :to="{ name: 'terms-of-use' }">Terms of Use</v-btn>
         <v-btn title="Manage optional analytics and browser storage preferences" text small :to="{ name: 'cookie-settings' }">Cookies</v-btn>
         <ThemeToggle v-if="showThemeToggle" show-label />
         <v-btn

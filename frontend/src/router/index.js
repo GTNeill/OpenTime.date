@@ -10,6 +10,7 @@ const publicPageComponents = {
   landing: Landing,
   about: () => import("@/views/About.vue"),
   "privacy-policy": () => import("@/views/PrivacyPolicy.vue"),
+  "terms-of-use": () => import("@/views/TermsOfUse.vue"),
 }
 
 const routes = [

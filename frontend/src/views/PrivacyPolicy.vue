@@ -1,9 +1,9 @@
 <template>
-  <article class="privacy-policy">
+  <article class="legal-page">
     <header>
-      <p class="privacy-policy__eyebrow">OpenTime.date</p>
+      <p class="legal-page__eyebrow">OpenTime.date</p>
       <h1>Privacy Policy</h1>
-      <p class="privacy-policy__intro">
+      <p class="legal-page__intro">
         What OpenTime.date collects when you create or respond to a poll, connect
         a calendar, or use this site, and what you can control.
       </p>
@@ -160,45 +160,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.privacy-policy {
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: clamp(40px, 8vw, 96px) 20px 64px;
-}
-.privacy-policy .privacy-policy__eyebrow {
-  color: var(--opentime-accent);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-}
-.privacy-policy h1,
-.privacy-policy h2 {
-  color: var(--opentime-ink);
-}
-.privacy-policy h1 {
-  font-size: clamp(2.5rem, 8vw, 4rem);
-  font-weight: 700;
-  letter-spacing: -0.055em;
-  line-height: 1.08;
-  margin-bottom: 14px;
-}
-.privacy-policy__intro { font-size: 1.15rem; }
-.privacy-policy section {
-  border-top: 1px solid var(--opentime-border);
-  margin-top: 24px;
-  padding-top: 22px;
-}
-.privacy-policy h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; }
-.privacy-policy p,
-.privacy-policy li { color: var(--opentime-muted); line-height: 1.65; }
-.privacy-policy li + li { margin-top: 8px; }
-.privacy-policy ul { list-style: disc outside; }
-.privacy-policy a {
-  color: var(--opentime-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-</style>
+<style scoped src="./legal-page.css"></style>
