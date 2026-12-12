@@ -7,13 +7,14 @@ const minuteMs = 60_000
 
 /**
  * Rank starts for a specific-date timed range poll. The caller supplies each
- * poll window as an ordered array of full grid-cell starts (Unix milliseconds),
- * and one entry per submitted response with availability/ifNeeded timestamp Sets.
+ * poll window as an ordered array of grid-cell starts (Unix milliseconds),
+ * optional exact window ends in the same order, and one entry per submitted response with availability/ifNeeded timestamp Sets.
  * Use the persisted meetingLengthMinutes, not the length of the poll window.
  * This helper has no viewer/authorization context; pass only organizer-visible data.
  */
 export function rankBestTimes({
   gridWindows,
+  gridWindowEnds,
   slotMinutes,
   meetingLengthMinutes,
   responses = [],
@@ -37,7 +38,8 @@ export function rankBestTimes({
   const cellsRequired = Math.ceil(durationMs / slotMs)
   const candidates = []
 
-  for (const cells of gridWindows) {
+  for (const [windowIndex, cells] of gridWindows.entries()) {
+    const windowEnd = gridWindowEnds?.[windowIndex] ?? Infinity
     const startCount = cells.length - cellsRequired + 1
     if (startCount <= 0) continue
     const firmCounts = Array(startCount).fill(0)
@@ -70,10 +72,11 @@ export function rankBestTimes({
       const firmCount = firmCounts[i]
       const tentativeCount = tentativeCounts[i]
       const totalCount = firmCount + tentativeCount
-      if (totalCount === 0) continue
+      const endMs = cells[i] + durationMs
+      if (totalCount === 0 || endMs > windowEnd) continue
       candidates.push({
         startMs: cells[i],
-        endMs: cells[i] + durationMs,
+        endMs,
         firmCount,
         tentativeCount,
         totalCount,

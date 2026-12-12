@@ -76,6 +76,20 @@ describe("rankBestTimes", () => {
     ).toEqual([result(nine, 45, 1)])
   })
 
+  it("does not extend beyond a poll window that ends mid-cell", () => {
+    const cells = grid(nine, 2, 60)
+    const input = {
+      gridWindows: [cells],
+      gridWindowEnds: [nine + 90 * minute],
+      slotMinutes: 60,
+      responses: [response(cells)],
+    }
+    expect(rank({ ...input, meetingLengthMinutes: 90 })).toEqual([
+      result(nine, 90, 1),
+    ])
+    expect(rank({ ...input, meetingLengthMinutes: 91 })).toEqual([])
+  })
+
   it("does not span a gap in the actual grid or join separate windows", () => {
     const [first, second, , fourth, fifth] = rotatingCells
     for (const gridWindows of [

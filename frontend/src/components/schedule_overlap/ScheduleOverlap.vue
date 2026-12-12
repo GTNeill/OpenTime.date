@@ -75,6 +75,46 @@
         >
           No Monday–Friday dates in this poll. Turn off Work week to see weekend dates.
         </p>
+        <section
+          v-if="showBestTimesPanel"
+          class="best-times-panel tw-mx-4 tw-mb-4 tw-rounded-md tw-border tw-border-gray tw-p-3"
+          aria-label="Best times for the full meeting"
+        >
+          <h2 class="tw-text-sm tw-font-semibold tw-text-black">
+            Best times
+            <span class="tw-font-normal tw-text-dark-gray">· {{ recommendationLengthLabel }}</span>
+          </h2>
+          <p class="tw-mb-0 tw-mt-1 tw-text-xs tw-text-dark-gray" role="status">
+            {{ bestTimesStatus }}
+          </p>
+          <ul
+            v-if="bestTimeOptions.length"
+            class="tw-mt-2 tw-grid tw-list-none tw-gap-2 tw-pl-0 md:tw-grid-cols-3"
+          >
+            <li v-for="option in bestTimeOptions" :key="option.startMs" class="tw-min-w-0">
+              <button
+                type="button"
+                class="best-time-option tw-w-full tw-rounded tw-border tw-border-gray tw-px-2.5 tw-py-2 tw-text-left tw-text-xs"
+                :aria-pressed="selectedBestTime?.startMs === option.startMs"
+                :disabled="dragging"
+                @click="selectBestTime(option)"
+              >
+                <span class="tw-block tw-font-semibold tw-text-black">{{ formatBestTime(option) }}</span>
+                <span class="tw-mt-0.5 tw-block tw-text-dark-gray">
+                  {{ option.firmCount }} available · {{ option.tentativeCount }} if needed
+                </span>
+              </button>
+            </li>
+          </ul>
+          <p v-if="recommendationsCrossOffset" class="tw-mb-0 tw-mt-2 tw-text-xs tw-text-dark-gray">
+            Recommendations show local times across daylight-saving changes. The grid uses one UTC offset.
+          </p>
+          <div v-if="isPhone && scheduling" class="tw-mt-2 tw-flex tw-flex-wrap tw-gap-2">
+            <v-btn small outlined @click="cancelScheduleEvent">Cancel</v-btn>
+            <v-btn small outlined :disabled="!allowScheduleEvent" @click="confirmScheduleEvent(true)">Google Calendar</v-btn>
+            <v-btn small outlined :disabled="!allowScheduleEvent" @click="confirmScheduleEvent(false)">Outlook</v-btn>
+          </div>
+        </section>
         <div class="tw-flex tw-flex-col sm:tw-flex-row">
           <div
             class="tw-flex tw-grow tw-pl-4"
@@ -429,6 +469,7 @@
                                   (dragStart && dragStart.col === d) ||
                                   (!dragStart &&
                                     curScheduledEvent &&
+                                    !curScheduledEvent.recommendation &&
                                     curScheduledEvent.col === d)
                                 "
                                 class="tw-absolute tw-w-full tw-select-none tw-p-px"
@@ -651,7 +692,7 @@
                 <v-menu offset-y class="tw-z-20">
                   <template v-slot:activator="{ on, attrs }">
                     <v-btn
-                      title="Start scheduling by picking a time on the grid"
+                      title="Open a calendar draft for the selected time"
                       :disabled="!allowScheduleEvent"
                       class="tw-bg-blue tw-text-white"
                       v-bind="attrs"
@@ -1147,6 +1188,11 @@
 </template>
 
 <style scoped>
+.best-time-option[aria-pressed="true"] {
+  border-color: var(--opentime-accent);
+  background-color: color-mix(in srgb, var(--opentime-accent) 12%, transparent);
+}
+
 .availability-profile-select {
   appearance: auto;
   min-height: 28px;
@@ -1255,6 +1301,13 @@ import AlertText from "../AlertText.vue"
 import Tooltip from "../Tooltip.vue"
 import ColorLegend from "./ColorLegend.vue"
 
+import { rankBestTimes } from "@/utils/best_times"
+import {
+  defaultMeetingLengthMinutes,
+  formatMeetingLength,
+  isValidMeetingLength,
+} from "@/utils/meeting_length"
+
 import dayjs from "dayjs"
 import ObjectID from "bson-objectid"
 import utcPlugin from "dayjs/plugin/utc"
@@ -1273,6 +1326,7 @@ export default {
   props: {
     event: { type: Object, required: true },
     fromEditEvent: { type: Boolean, default: false },
+    canShowOrganizerTools: { type: Boolean, default: false },
     hourHeight: { type: Number, default: 60 },
 
     loadingCalendarEvents: { type: Boolean, default: false }, // Whether we are currently loading the calendar events
@@ -1326,6 +1380,7 @@ export default {
       curRespondents: [], // Id of currently selected respondents (set on click)
       sharedCalendarAccounts: {}, // The user's calendar accounts for changing calendar options for groups
       fetchedResponses: {}, // Responses fetched from the server for the dates currently shown
+      recommendationResponseStatus: "loading",
       loadingResponses: { loading: false, lastFetched: new Date().getTime() }, // Whether we're currently fetching the responses
       responsesFormatted: new Map(), // Map where date/time is mapped to the people that are available then
       tooltipContent: "", // The content of the tooltip
@@ -1460,9 +1515,73 @@ export default {
         (this.isGuestEvent || this.isOwner)
       )
     },
-    /** Only allow scheduling when a curScheduledEvent exists */
+    isTimedDateRange() {
+      return (
+        this.isSpecificDates && !this.isSpecificTimes &&
+        !this.event.daysOnly && !this.isSignUp
+      )
+    },
+    showBestTimesPanel() {
+      // Do not add any recommendation surface for hidden responses.
+      return (
+        this.canShowOrganizerTools && this.isTimedDateRange &&
+        !this.event.blindAvailabilityEnabled && !this.calendarOnly && !this.editing
+      )
+    },
+    recommendationMinutes() {
+      const length = this.event.meetingLengthMinutes
+      return isValidMeetingLength(length) ? length : defaultMeetingLengthMinutes
+    },
+    recommendationLengthLabel() {
+      return formatMeetingLength(this.recommendationMinutes)
+    },
+    bestTimeOptions() {
+      if (!this.showBestTimesPanel || this.recommendationResponseStatus !== "ready") return []
+      const windowLengthMs = this.event.duration * 3600000
+      const offsets = [...new Set(this.times.map(({ hoursOffset }) => hoursOffset))]
+        .filter((hoursOffset) => hoursOffset >= 0 && hoursOffset < this.event.duration)
+        .sort((a, b) => a - b)
+      const starts = this.event.dates.map((date) => new Date(date).getTime())
+      return rankBestTimes({
+        gridWindows: starts.map((start) => offsets.map((hours) => start + hours * 3600000)),
+        gridWindowEnds: starts.map((start) => start + windowLengthMs),
+        slotMinutes: this.timeslotDuration,
+        meetingLengthMinutes: this.recommendationMinutes,
+        responses: Object.values(this.parsedResponses),
+        limit: 3,
+      })
+    },
+    recommendationsCrossOffset() {
+      return this.bestTimeOptions.some(({ startMs, endMs }) =>
+        [startMs, endMs].some((ms) =>
+          getTimezoneOffsetForDate(this.curTimezone, new Date(ms)) !== this.timezoneOffset
+        )
+      )
+    },
+    selectedBestTime() {
+      const chosen = this.curScheduledEvent?.recommendation
+      if (!this.scheduling || !chosen) return null
+      return this.bestTimeOptions.find(({ startMs, endMs }) =>
+        startMs === chosen.startMs && endMs === chosen.endMs
+      ) ?? null
+    },
+    bestTimesStatus() {
+      if (this.recommendationResponseStatus === "error") return "Couldn’t load responses. Refresh to try again."
+      if (this.recommendationResponseStatus !== "ready") return "Loading responses…"
+      if (!this.respondents.length) return "No responses yet. Share the poll to get started."
+      if (this.recommendationMinutes > this.event.duration * 60) {
+        return "The poll’s daily time window is shorter than the desired meeting length."
+      }
+      if (!this.bestTimeOptions.length) return "No respondent can attend the full meeting at any time in this poll."
+      if (this.selectedBestTime) return "Selected on the grid. Open a calendar draft or drag to choose a different time."
+      if (this.bestTimeOptions[0].totalCount < this.respondents.length) {
+        return `No time fits all ${this.respondents.length} respondents. Choose a partial match below.`
+      }
+      return "Choose a time to highlight it on the grid and prepare a calendar draft."
+    },
     allowScheduleEvent() {
-      return !!this.curScheduledEvent
+      if (this.curScheduledEvent?.recommendation) return Boolean(this.selectedBestTime)
+      return Boolean(this.curScheduledEvent)
     },
     /** Returns the availability as an array */
     availabilityArray() {
@@ -2654,7 +2773,9 @@ export default {
         return null
       }
 
-      const date = getDateHoursOffset(day.dateObject, time.hoursOffset)
+      const date = this.isTimedDateRange
+        ? new Date(day.dateObject.getTime() + time.hoursOffset * 3600000)
+        : getDateHoursOffset(day.dateObject, time.hoursOffset)
       if (this.isSpecificTimes) {
         // TODO: see if we need to do anything for 0.5 timezones
         if (
@@ -2779,7 +2900,11 @@ export default {
           // Fetch the entire time range of availabilities
           timeMin = new Date(this.allDays[0].dateObject)
           timeMax = new Date(this.allDays[this.allDays.length - 1].dateObject)
-          timeMax.setDate(timeMax.getDate() + 1)
+          if (this.isTimedDateRange) {
+            timeMax = new Date(timeMax.getTime() + 86400000)
+          } else {
+            timeMax.setDate(timeMax.getDate() + 1)
+          }
         }
       }
 
@@ -2795,12 +2920,19 @@ export default {
         url += `&guestName=${encodeURIComponent(this.guestName)}`
       }
 
+      const request = {}
+      this._responsesRequest = request
+      this.recommendationResponseStatus = "loading"
       get(url)
         .then((responses) => {
+          if (this._responsesRequest !== request) return
           this.fetchedResponses = responses
+          this.recommendationResponseStatus = "ready"
           this.getResponsesFormatted()
         })
-        .catch((err) => {
+        .catch(() => {
+          if (this._responsesRequest !== request) return
+          this.recommendationResponseStatus = "error"
           this.showError(
             "There was an error fetching availability! Please refresh the page."
           )
@@ -2814,7 +2946,7 @@ export default {
 
       this.$worker
         .run(
-          (days, times, parsedResponses, daysOnly, hideIfNeeded) => {
+          (days, times, parsedResponses, daysOnly, hideIfNeeded, elapsedSlots) => {
             // Define functions locally because we can't import functions
             const splitTimeNum = (timeNum) => {
               const hours = Math.floor(timeNum)
@@ -2839,10 +2971,9 @@ export default {
               for (const day of days) {
                 for (const time of times) {
                   // Iterate through all the times
-                  const date = getDateHoursOffset(
-                    day.dateObject,
-                    time.hoursOffset
-                  )
+                  const date = elapsedSlots
+                    ? new Date(day.dateObject.getTime() + time.hoursOffset * 3600000)
+                    : getDateHoursOffset(day.dateObject, time.hoursOffset)
                   dates.push(date)
                 }
               }
@@ -2873,6 +3004,7 @@ export default {
             this.parsedResponses,
             this.event.daysOnly,
             this.hideIfNeeded,
+            this.isTimedDateRange,
           ]
         )
         .then((formatted) => {
@@ -3413,6 +3545,19 @@ export default {
       if (isDisabled) {
         classStyle.class +=
           "tw-bg-light-gray-stroke tw-border-light-gray-stroke "
+      }
+
+      const selected = this.selectedBestTime
+      const timestamp = date?.getTime()
+      if (
+        selected && !this.dragging &&
+        timestamp >= selected.startMs && timestamp < selected.endMs
+      ) {
+        const fill = Math.min(
+          100, 100 * (selected.endMs - timestamp) / (this.timeslotDuration * 60000)
+        )
+        classStyle.class += "recommended-timeslot "
+        classStyle.style.backgroundImage = `linear-gradient(to bottom, #1768d4 0%, #1768d4 ${fill}%, transparent ${fill}%)`
       }
 
       // Change default red:
@@ -3986,18 +4131,64 @@ export default {
       this.state = this.defaultState
     },
 
+    formatBestTime({ startMs, endMs }) {
+      const inZone = (ms) => {
+        if (this.curTimezone.value) return dayjs(ms).tz(this.curTimezone.value)
+        if (Number.isFinite(this.curTimezone.offset)) {
+          return dayjs(ms).utcOffset(this.curTimezone.offset)
+        }
+        return dayjs(ms)
+      }
+      const start = inZone(startMs)
+      const end = inZone(endMs)
+      const clock = this.timeType === timeTypes.HOUR12 ? "h:mm A" : "HH:mm"
+      const sameDay = start.format("YYYY-MM-DD") === end.format("YYYY-MM-DD")
+      const sameOffset = start.utcOffset() === end.utcOffset()
+      const first = start.format(`ddd, MMM D · ${clock}${sameOffset ? "" : " [UTC]Z"}`)
+      const last = end.format(`${sameDay ? "" : "ddd, MMM D · "}${clock} [UTC]Z`)
+      return `${first} – ${last}`
+    },
+    selectBestTime(option) {
+      if (!this.showBestTimesPanel || !this.bestTimeOptions.includes(option)) return
+      // If necessary return to poll dates, which includes weekends. Find the
+      // rendered cell rather than assuming a poll date maps to one column
+      // (the grid may split an overnight window across adjacent columns).
+      const visible = this.days.some((_, col) => this.times.some((_, row) =>
+        this.getDateFromRowCol(row, col)?.getTime() === option.startMs
+      ))
+      if (!visible) {
+        this.weekView = null
+        const index = this.allDays.findIndex((_, day) => this.times.some((_, row) =>
+          this.getDateFromDayTimeIndex(day, row)?.getTime() === option.startMs
+        ))
+        this.$nextTick(() => {
+          if (index >= 0) this.page = Math.floor(index / this.maxDaysPerPage)
+        })
+      }
+      if (!this.scheduling) this.scheduleEvent()
+      this.curScheduledEvent = { recommendation: option }
+    },
+
     /** Redirect user to Google Calendar to finish the creation of the event */
     confirmScheduleEvent(googleCalendar = true) {
-      if (!this.curScheduledEvent) return
+      if (!this.scheduling || !this.allowScheduleEvent) return
 
+      let startDate, endDate
+      if (this.selectedBestTime) {
+        startDate = new Date(this.selectedBestTime.startMs)
+        endDate = new Date(this.selectedBestTime.endMs)
+      } else {
+        const { col, row, numRows } = this.curScheduledEvent
+        startDate = this.getDateFromRowCol(row, col)
+        if (!startDate) return
+        endDate = new Date(startDate)
+        if (this.isTimedDateRange) {
+          endDate = new Date(startDate.getTime() + this.timeslotDuration * numRows * 60000)
+        } else {
+          endDate.setMinutes(startDate.getMinutes() + this.timeslotDuration * numRows)
+        }
+      }
       this.$posthog.capture("schedule_event_confirmed")
-      // Get start date, and end date from the area that the user has dragged out
-      const { col, row, numRows } = this.curScheduledEvent
-      let startDate = this.getDateFromRowCol(row, col)
-      let endDate = new Date(startDate)
-      endDate.setMinutes(
-        startDate.getMinutes() + this.timeslotDuration * numRows
-      )
 
       if (this.isWeekly || this.isGroup) {
         // Determine offset based on current day of the week.
@@ -4884,7 +5075,7 @@ export default {
       this.hoveredCalendarEventTitle = ""
     },
     page() {
-      if (this.usingCalendarWeek) this.curScheduledEvent = null
+      if (this.usingCalendarWeek && !this.curScheduledEvent?.recommendation) this.curScheduledEvent = null
       this.$nextTick(() => {
         this.setTimeslotSize()
       })
@@ -4912,7 +5103,7 @@ export default {
     maxDaysPerPage() {
       if (this.usingCalendarWeek) {
         this.page = 0
-        this.curScheduledEvent = null
+        if (!this.curScheduledEvent?.recommendation) this.curScheduledEvent = null
         return
       }
       // Set page to 0 if user switches from portrait to landscape orientation and we're on an invalid page number,

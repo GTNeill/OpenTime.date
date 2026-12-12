@@ -300,6 +300,7 @@
           <ScheduleOverlap
             ref="scheduleOverlap"
             :event="event"
+            :can-show-organizer-tools="canEmailInvite"
             :fromEditEvent="fromEditEvent"
             :loadingCalendarEvents="loading"
             :calendarEventsMap="calendarEventsMap"
