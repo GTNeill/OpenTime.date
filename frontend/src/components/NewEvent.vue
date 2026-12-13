@@ -223,6 +223,28 @@
         </div>
 
         <v-checkbox
+          v-if="!guestEvent"
+          v-model="collectEmails"
+          :disabled="!authUser"
+          :off-icon="authUser ? undefined : 'mdi-checkbox-blank-off-outline'"
+          messages="Use collected addresses to add respondents to calendar invites."
+        >
+          <template v-slot:label>
+            <span class="tw-text-sm tw-text-very-dark-gray">
+              Collect respondents' email addresses
+            </span>
+          </template>
+          <template v-slot:message="{ message }">
+            <div class="tw-pointer-events-auto tw-ml-[32px] tw-text-xs tw-text-dark-gray">
+              <template v-if="authUser">{{ message }}</template>
+              <template v-else>
+                <a @click="$emit('signIn')">Sign in</a> to collect email addresses for calendar invites.
+              </template>
+            </div>
+          </template>
+        </v-checkbox>
+
+        <v-checkbox
           v-if="!guestEvent && authUser"
           v-model="notificationsEnabled"
           hide-details
@@ -319,46 +341,6 @@
                   :items="timeIncrementItems"
                 ></v-select>
               </div>
-              <v-checkbox
-                v-if="authUser && !guestEvent"
-                v-model="collectEmails"
-                hide-details
-              >
-                <template v-slot:label>
-                  <span class="tw-text-sm tw-text-black">
-                    Collect respondents' email addresses
-                  </span>
-                </template>
-                <template v-slot:message="{ key, message }">
-                  <div
-                    class="-tw-mt-1 tw-ml-[32px] tw-text-xs tw-text-dark-gray"
-                  >
-                    {{ message }}
-                  </div>
-                </template>
-              </v-checkbox>
-              <v-checkbox
-                v-else-if="!guestEvent"
-                disabled
-                messages="test"
-                off-icon="mdi-checkbox-blank-off-outline"
-              >
-                <template v-slot:label>
-                  <span class="tw-text-sm"
-                    >Collect respondents' email addresses</span
-                  >
-                </template>
-                <template v-slot:message="{ key, message }">
-                  <div
-                    class="tw-pointer-events-auto -tw-mt-1 tw-ml-[32px] tw-text-xs tw-text-dark-gray"
-                  >
-                    <span class="tw-font-medium tw-text-very-dark-gray"
-                      ><a @click="$emit('signIn')">Sign in</a>
-                      to use this feature
-                    </span>
-                  </div>
-                </template>
-              </v-checkbox>
               <v-checkbox
                 v-if="authUser && !guestEvent"
                 v-model="blindAvailabilityEnabled"
