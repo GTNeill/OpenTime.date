@@ -8,6 +8,8 @@
   --opentime-muted: #52635b;
   --opentime-border: #dce4df;
   --opentime-accent: #007f49;
+  --calendar-grid-line: #82938a;
+  --calendar-grid-minor-line: #aab6af;
 }
 
 .opentime-dark {
@@ -18,6 +20,8 @@
   --opentime-border: #3b4a43;
   --opentime-accent: #79dca2;
   --opentime-wash: #121b17;
+  --calendar-grid-line: #778e81;
+  --calendar-grid-minor-line: #53695e;
   --poll-edit-available: #32604d;
   --poll-edit-if-needed: #85612e;
   --poll-edit-unavailable: #42292e;

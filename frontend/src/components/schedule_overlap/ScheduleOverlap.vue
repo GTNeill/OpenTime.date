@@ -153,7 +153,7 @@
                 <div class="tw-flex tw-w-full">
                   <div
                     v-for="day in daysOfWeek"
-                    class="tw-flex-1 tw-p-2 tw-text-center tw-text-base tw-capitalize tw-text-dark-gray"
+                    class="calendar-day-heading tw-flex-1 tw-p-2 tw-text-center tw-text-base tw-capitalize tw-text-dark-gray"
                   >
                     {{ day }}
                   </div>
@@ -260,7 +260,8 @@
                     v-for="(time, i) in splitTimes[0]"
                     :key="i"
                     :id="time.id"
-                    class="tw-pr-1 tw-text-right tw-text-xs tw-font-light tw-uppercase sm:tw-pr-2"
+                    :class="{ 'calendar-time-label': time.text }"
+                    class="tw-pr-2 tw-text-right tw-text-xs tw-uppercase sm:tw-pr-3"
                     :style="{ height: `${timeslotHeight}px` }"
                   >
                     {{ time.text }}
@@ -282,7 +283,8 @@
                       v-for="(time, i) in splitTimes[1]"
                       :key="i"
                       :id="time.id"
-                      class="tw-pr-1 tw-text-right tw-text-xs tw-font-light tw-uppercase sm:tw-pr-2"
+                      :class="{ 'calendar-time-label': time.text }"
+                      class="tw-pr-2 tw-text-right tw-text-xs tw-uppercase sm:tw-pr-3"
                       :style="{ height: `${timeslotHeight}px` }"
                     >
                       {{ time.text }}
@@ -316,15 +318,16 @@
                       ></div>
                       <div
                         :key="i"
-                        class="tw-min-w-0 tw-flex-1 tw-bg-white"
+                        class="calendar-day-heading tw-min-w-0 tw-flex-1 tw-self-stretch tw-flex tw-flex-col tw-justify-center tw-bg-white"
                         :aria-current="isToday(day.displayDate) ? 'date' : null"
-                        :class="
-                          usingCalendarWeek && day.pollDayIndex == null &&
-                          !isToday(day.displayDate) &&
-                          'tw-opacity-60'
-                        "
+                        :class="{ 'calendar-day-heading-start': i === 0 || !day.isConsecutive }"
                       >
-                        <div class="tw-text-center">
+                        <div
+                          class="tw-text-center"
+                          :class="{
+                            'tw-opacity-60': usingCalendarWeek && day.pollDayIndex == null && !isToday(day.displayDate),
+                          }"
+                        >
                           <div
                             v-if="isSpecificDates || isGroup"
                             class="tw-text-[12px] tw-font-light tw-capitalize tw-text-very-dark-gray sm:tw-text-xs"
@@ -1188,6 +1191,53 @@
 </template>
 
 <style scoped>
+.calendar-day-heading,
+.calendar-time-label {
+  position: relative;
+}
+
+.calendar-day-heading::after,
+.calendar-day-heading-start::before,
+.calendar-time-label::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  background-color: var(--calendar-grid-line);
+}
+
+.calendar-day-heading::after,
+.calendar-day-heading-start::before {
+  inset-block: 0;
+  width: 1px;
+}
+
+.calendar-day-heading::after,
+.calendar-time-label::after {
+  inset-inline-end: 0;
+}
+
+.calendar-day-heading-start::before {
+  inset-inline-start: 0;
+}
+
+.calendar-time-label::after {
+  top: 8px;
+  width: 5px;
+  height: 1px;
+}
+
+.calendar-grid-slot {
+  border: 0 solid var(--calendar-grid-line);
+  border-right-width: 1px;
+}
+
+.calendar-grid-slot-start { border-left-width: 1px; }
+.calendar-grid-slot-hour { border-top-width: 1px; }
+.calendar-grid-slot-end { border-bottom-width: 1px; }
+.calendar-grid-slot-half-hour {
+  border-top: 1px dashed var(--calendar-grid-minor-line);
+}
+
 .best-time-option[aria-pressed="true"] {
   border-color: var(--opentime-accent);
   background-color: color-mix(in srgb, var(--opentime-accent) 12%, transparent);
@@ -3495,56 +3545,30 @@ export default {
           classStyle.style.borderColor = "var(--availability-overlay-border)"
         }
       } else {
-        // Normal border
-        if (date) {
-          const localDate = new Date(
-            date.getTime() - this.timezoneOffset * 60 * 1000
-          )
-          const fractionalTime = localDate.getMinutes()
-          if (fractionalTime === 0) {
-            classStyle.class += "tw-border-t "
-          } else if (fractionalTime === 30) {
-            classStyle.class += "tw-border-t "
-            classStyle.style.borderTopStyle = "dashed"
-          }
+        const splitIndex = isFirstSplit ? 0 : 1
+        const rowInSplit = isFirstSplit ? row : row - this.splitTimes[0].length
+        const lastRow = this.splitTimes[splitIndex].length - 1
+        const minute = date
+          ? new Date(date.getTime() - this.timezoneOffset * 60000).getUTCMinutes()
+          : null
+
+        classStyle.class += "calendar-grid-slot "
+        if (col === 0 || !this.isColConsecutive(col)) {
+          classStyle.class += "calendar-grid-slot-start "
         }
-
-        classStyle.class += "tw-border-r "
-        if (col === 0 || !this.isColConsecutive(col))
-          classStyle.class += "tw-border-l tw-border-l-gray "
-        if (col === this.days.length - 1 || !this.isColConsecutive(col + 1))
-          classStyle.class += "tw-border-r-gray "
-        if (isFirstSplit && row === 0)
-          classStyle.class += "tw-border-t tw-border-t-gray "
-        if (!isFirstSplit && row === this.splitTimes[0].length)
-          classStyle.class += "tw-border-t tw-border-t-gray "
-        if (isFirstSplit && row === this.splitTimes[0].length - 1)
-          classStyle.class += "tw-border-b tw-border-b-gray "
-        if (
-          !isFirstSplit &&
-          row === this.splitTimes[0].length + this.splitTimes[1].length - 1
-        )
-          classStyle.class += "tw-border-b tw-border-b-gray "
-
-        const totalRespondents =
-          this.state === this.states.SUBSET_AVAILABILITY
-            ? this.curRespondents.length
-            : this.respondents.length
-        if (
-          this.state === this.states.EDIT_AVAILABILITY ||
-          this.state === this.states.SINGLE_AVAILABILITY ||
-          totalRespondents === 1
-        ) {
-          classStyle.class += "tw-border-[#999999] "
-        } else {
-          classStyle.class += "tw-border-[#DDDDDD99] "
+        if (rowInSplit === 0 || time.text || minute === 0) {
+          classStyle.class += "calendar-grid-slot-hour "
+        } else if (minute === 30) {
+          classStyle.class += "calendar-grid-slot-half-hour "
+        }
+        if (rowInSplit === lastRow) {
+          classStyle.class += "calendar-grid-slot-end "
         }
       }
 
-      // Edit fill color and border color if day is not interactable
+      // Keep grid lines visible even on non-interactive dates.
       if (isDisabled) {
-        classStyle.class +=
-          "tw-bg-light-gray-stroke tw-border-light-gray-stroke "
+        classStyle.class += "tw-bg-light-gray-stroke "
       }
 
       const selected = this.selectedBestTime
