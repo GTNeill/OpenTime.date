@@ -1352,6 +1352,7 @@ import Tooltip from "../Tooltip.vue"
 import ColorLegend from "./ColorLegend.vue"
 
 import { rankBestTimes } from "@/utils/best_times"
+import { addCalendarDraftGuests, getCalendarGuests } from "@/utils/calendar_draft"
 import {
   defaultMeetingLengthMinutes,
   formatMeetingLength,
@@ -4238,17 +4239,8 @@ export default {
         )
       }
 
-      // Format email string separated by commas
-      const emails = this.respondents.map((r) => {
-        // Return email if they are not a guest, otherwise return their name
-        if (r.email.length > 0) {
-          return r.email
-        } else {
-          // return `${r.firstName} (no email)`
-          return null
-        }
-      })
-      const emailsString = encodeURIComponent(emails.filter(Boolean).join(","))
+      // Invite everyone who responded, not just the people free at this time.
+      const { emails, missingCount } = getCalendarGuests(this.parsedResponses)
 
       const eventId = this.event.shortId ?? this.event._id
 
@@ -4262,7 +4254,7 @@ export default {
         // Construct Google Calendar event creation template url
         url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
           this.event.name
-        )}&dates=${start}/${end}&details=${encodeURIComponent(details)}&ctz=${this.curTimezone.value}&add=${emailsString}`
+        )}&dates=${start}/${end}&details=${encodeURIComponent(details)}&ctz=${this.curTimezone.value}`
       } else {
         url = `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodeURIComponent(
           this.event.name
@@ -4272,7 +4264,11 @@ export default {
       }
 
       // Navigate to url and reset state
-      window.open(url, "_blank")
+      window.open(addCalendarDraftGuests(url, googleCalendar, emails), "_blank", "noopener")
+      if (missingCount) {
+        const people = missingCount === 1 ? "respondent" : "respondents"
+        this.showInfo(`No email address is available for ${missingCount} ${people}. Add them manually in your calendar.`)
+      }
       this.state = this.defaultState
     },
     //#endregion
