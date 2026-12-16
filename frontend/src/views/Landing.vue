@@ -162,9 +162,9 @@
           </p>
         </li>
         <li>
-          <h3 class="tw-mb-1 tw-text-base tw-font-semibold">Find a time that fits</h3>
+          <h3 class="tw-mb-1 tw-text-base tw-font-semibold">Autofill your availability</h3>
           <p class="tw-mb-0 tw-text-sm tw-text-very-dark-gray">
-            For timed polls on specific dates, compare the best times for the full meeting, not just a single slot.
+            Connect your calendar and OpenTime.date automatically fills in when you’re free, so you don’t have to check it by hand.
           </p>
         </li>
         <li>
