@@ -104,11 +104,11 @@
           ></div>
 
           <img
-            class="tw-relative tw-mx-auto tw-block tw-h-auto tw-w-full tw-max-w-[18rem] tw-rounded-lg tw-border tw-border-light-gray-stroke tw-shadow-lg sm:tw-max-w-sm"
+            class="tw-relative tw-mx-auto tw-block tw-h-auto tw-w-full tw-max-w-[22rem] tw-rounded-lg tw-border tw-border-light-gray-stroke tw-shadow-lg sm:tw-max-w-lg"
             src="@/assets/img/hero.jpg"
-            alt="Example meeting poll showing where attendees' availability overlaps"
-            width="1024"
-            height="1024"
+            alt="A team planning poll showing recommended one-hour meeting times and a grid of overlapping availability."
+            width="1280"
+            height="948"
           />
         </div>
       </div>
