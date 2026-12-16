@@ -141,6 +141,41 @@
       </div>
     </section>
 
+    <section
+      aria-labelledby="why-opentime-heading"
+      class="tw-mx-auto tw-max-w-3xl tw-px-4 tw-pb-2 tw-pt-4 sm:tw-pt-6"
+    >
+      <h2
+        id="why-opentime-heading"
+        class="tw-text-center tw-text-2xl tw-font-medium sm:tw-text-3xl"
+      >
+        Why OpenTime.date?
+      </h2>
+      <p class="tw-mb-4 tw-mt-2 tw-text-center tw-text-sm tw-text-very-dark-gray sm:tw-text-base">
+        Go from an availability grid to a calendar invite in the same poll.
+      </p>
+      <ul class="tw-grid tw-list-none tw-gap-4 tw-rounded-lg tw-border tw-border-light-gray-stroke tw-bg-white tw-p-4 sm:tw-grid-cols-3 sm:tw-gap-6 sm:tw-p-6">
+        <li>
+          <h3 class="tw-mb-1 tw-text-base tw-font-semibold">No account to vote</h3>
+          <p class="tw-mb-0 tw-text-sm tw-text-very-dark-gray">
+            Send a link and let guests mark when they're free or can make it if needed.
+          </p>
+        </li>
+        <li>
+          <h3 class="tw-mb-1 tw-text-base tw-font-semibold">Find a time that fits</h3>
+          <p class="tw-mb-0 tw-text-sm tw-text-very-dark-gray">
+            For timed polls on specific dates, compare the best times for the full meeting, not just a single slot.
+          </p>
+        </li>
+        <li>
+          <h3 class="tw-mb-1 tw-text-base tw-font-semibold">Draft the invite</h3>
+          <p class="tw-mb-0 tw-text-sm tw-text-very-dark-gray">
+            Open a Google Calendar or Outlook draft with the chosen time and any guest emails you've collected.
+          </p>
+        </li>
+      </ul>
+    </section>
+
     <!-- Reddit Testimonials -->
     <div class="tw-flex tw-justify-center tw-bg-light-gray tw-py-12">
       <div class="tw-mx-4 tw-max-w-3xl tw-flex-1 sm:tw-mx-16">
@@ -343,15 +378,6 @@ export default {
         question: "How do I edit my availability?",
         answer:
           'If you are signed in, simply click the "Edit availability" button. If you entered your availability as a guest, hover over your name and click the pencil icon next to it.',
-      },
-      {
-        question:
-          "How is OpenTime.date different from Lettucemeet or When2meet?",
-        points: [
-          "Much better UI (web and mobile)",
-          "Seamless and working calendar integration",
-          "A slew of other features that we don't have space to list here",
-        ],
       },
       {
         question: `I want it so that only I can see people's responses.`,
