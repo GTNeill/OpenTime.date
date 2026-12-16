@@ -24,7 +24,9 @@ describe("calendar draft guests", () => {
     const draft = "https://example.com/compose?subject=Caf%C3%A9%20%26%20tea"
     const result = new URL(addCalendarDraftGuests(draft, google, ["ada+work@example.com", "bo@example.com"]))
     expect(result.searchParams.get("subject")).toBe("Café & tea")
-    expect(result.searchParams.get(field)).toBe("ada+work@example.com,bo@example.com")
+    expect(result.searchParams.getAll(field)).toEqual(
+      google ? ["ada+work@example.com", "bo@example.com"] : ["ada+work@example.com,bo@example.com"]
+    )
     expect(addCalendarDraftGuests(draft, google, [])).toBe(draft)
   })
 })

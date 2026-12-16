@@ -19,6 +19,11 @@ export function getCalendarGuests(responses) {
 export function addCalendarDraftGuests(draftUrl, googleCalendar, emails) {
   if (!emails.length) return draftUrl
   const url = new URL(draftUrl)
-  url.searchParams.set(googleCalendar ? "add" : "to", emails.join(","))
+  if (googleCalendar) {
+    url.searchParams.delete("add")
+    for (const email of emails) url.searchParams.append("add", email)
+  } else {
+    url.searchParams.set("to", emails.join(","))
+  }
   return url.toString()
 }

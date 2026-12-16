@@ -115,6 +115,29 @@
             <v-btn small outlined :disabled="!allowScheduleEvent" @click="confirmScheduleEvent(false)">Outlook</v-btn>
           </div>
         </section>
+        <section
+          v-if="showCalendarGuestTools && (scheduling || googleDraftOpened)"
+          class="tw-mx-4 tw-mb-4 tw-rounded-md tw-border tw-border-gray tw-p-3 tw-text-sm"
+          aria-label="Calendar invite guests"
+        >
+          <p class="tw-mb-1 tw-font-semibold">{{ calendarGuests.emails.length }} guest emails ready for the calendar draft</p>
+          <p v-if="calendarGuests.missingCount" class="tw-mb-1">
+            {{ calendarGuests.missingCount }} without an email address. Add them manually.
+          </p>
+          <template v-if="calendarGuests.emails.length">
+            <p class="tw-mb-2">If Google Calendar opens without guests, copy these emails and paste them into Add guests.</p>
+            <v-btn small outlined @click="copyCalendarGuestEmails">Copy guest emails</v-btn>
+            <textarea
+              v-if="showGuestEmailText"
+              ref="guestEmailText"
+              aria-label="Guest emails to copy manually"
+              class="tw-mt-2 tw-w-full tw-rounded tw-border tw-border-gray tw-bg-white tw-p-2"
+              readonly
+              :value="calendarGuests.emails.join(', ')"
+            ></textarea>
+          </template>
+          <v-btn v-if="!scheduling" small text @click="dismissCalendarGuestTools">Dismiss</v-btn>
+        </section>
         <div class="tw-flex tw-flex-col sm:tw-flex-row">
           <div
             class="tw-flex tw-grow tw-pl-4"
@@ -1432,6 +1455,8 @@ export default {
       sharedCalendarAccounts: {}, // The user's calendar accounts for changing calendar options for groups
       fetchedResponses: {}, // Responses fetched from the server for the dates currently shown
       recommendationResponseStatus: "loading",
+      googleDraftOpened: false,
+      showGuestEmailText: false,
       loadingResponses: { loading: false, lastFetched: new Date().getTime() }, // Whether we're currently fetching the responses
       responsesFormatted: new Map(), // Map where date/time is mapped to the people that are available then
       tooltipContent: "", // The content of the tooltip
@@ -1633,6 +1658,12 @@ export default {
     allowScheduleEvent() {
       if (this.curScheduledEvent?.recommendation) return Boolean(this.selectedBestTime)
       return Boolean(this.curScheduledEvent)
+    },
+    calendarGuests() {
+      return getCalendarGuests(this.parsedResponses)
+    },
+    showCalendarGuestTools() {
+      return this.canShowOrganizerTools && this.event.collectEmails && this.respondents.length > 0
     },
     /** Returns the availability as an array */
     availabilityArray() {
@@ -4194,7 +4225,22 @@ export default {
       this.curScheduledEvent = { recommendation: option }
     },
 
-    /** Redirect user to Google Calendar to finish the creation of the event */
+    dismissCalendarGuestTools() {
+      this.googleDraftOpened = false
+      this.showGuestEmailText = false
+    },
+    async copyCalendarGuestEmails() {
+      if (!this.showCalendarGuestTools || !this.calendarGuests.emails.length) return
+      try {
+        await navigator.clipboard.writeText(this.calendarGuests.emails.join(", "))
+        this.showInfo("Guest emails copied. Paste them into Add guests in Google Calendar.")
+      } catch {
+        this.showGuestEmailText = true
+        await this.$nextTick()
+        this.$refs.guestEmailText?.select()
+      }
+    },
+    /** Redirect user to a calendar provider to finish creating the event */
     confirmScheduleEvent(googleCalendar = true) {
       if (!this.scheduling || !this.allowScheduleEvent) return
 
@@ -4240,7 +4286,7 @@ export default {
       }
 
       // Invite everyone who responded, not just the people free at this time.
-      const { emails, missingCount } = getCalendarGuests(this.parsedResponses)
+      const { emails, missingCount } = this.calendarGuests
 
       const eventId = this.event.shortId ?? this.event._id
 
@@ -4265,6 +4311,8 @@ export default {
 
       // Navigate to url and reset state
       window.open(addCalendarDraftGuests(url, googleCalendar, emails), "_blank", "noopener")
+      this.googleDraftOpened = googleCalendar && this.showCalendarGuestTools
+      this.showGuestEmailText = false
       if (missingCount) {
         const people = missingCount === 1 ? "respondent" : "respondents"
         this.showInfo(`No email address is available for ${missingCount} ${people}. Add them manually in your calendar.`)
