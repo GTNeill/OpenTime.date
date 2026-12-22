@@ -134,6 +134,34 @@ Create `server/.env` from the template (`server/.env.template`).
 
 See `server/.env.template` for the complete list.
 
+### Cloudflare SMTP for Listmonk
+
+Listmonk still renders and sends the app's sign-in codes, event notifications,
+and reminders. Configure the SMTP relay in **Listmonk → Settings → SMTP**, not
+in the OpenTime.date server environment. Keep the existing `LISTMONK_*` API
+credentials, template IDs, and reminder jobs.
+
+| Setting | Value |
+| ------- | ----- |
+| Host | `smtp.mx.cloudflare.net` |
+| Port | `465` |
+| TLS | SSL/TLS (implicit TLS, not STARTTLS); keep certificate verification enabled |
+| Auth protocol | PLAIN (over TLS) |
+| Username | `api_token` |
+| Password | A fresh Cloudflare Email Sending token, entered only in Listmonk |
+
+Set the default **From address** in Listmonk's general settings to
+`OpenTime.date <support@opentime.date>` and ensure `opentime.date` is onboarded
+in [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/).
+Deploy the OpenTime.date update that removes the old hard-coded sign-in sender
+before cutting over, so sign-in codes also use the configured From address.
+
+If Listmonk runs on Railway, its service must be on a plan that permits
+[outbound SMTP](https://docs.railway.com/networking/outbound-networking)
+(Pro or higher). Use Listmonk's SMTP test with an inbox you control before
+disabling the old relay. Then verify an OpenTime.date sign-in code and an event
+notification reach that inbox with the new From address.
+
 ### Optional GoatCounter page views
 
 Set `VUE_APP_GOATCOUNTER_ENDPOINT` in the shell or the repository-root Compose
